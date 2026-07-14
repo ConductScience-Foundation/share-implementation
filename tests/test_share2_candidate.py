@@ -41,9 +41,10 @@ def test_vendored_manifest_has_pinned_canonical_bytes_and_contract_metadata():
     assert manifest["contract"]["live"] is False
     assert manifest["contract"]["denominator"] == 25
     assert manifest["contract"]["points_per_signal"] == 4
-    assert manifest["fingerprints"]["evaluation_signal_id_sha256"] == fixture[
-        "evaluation_signal_id_sha256"
-    ]
+    assert (
+        manifest["fingerprints"]["evaluation_signal_id_sha256"]
+        == fixture["evaluation_signal_id_sha256"]
+    )
     assert list(candidate_signal_ids(manifest)) == fixture["signal_ids"]
 
 
@@ -55,44 +56,49 @@ def test_candidate_score_parity_fixture(case):
 
     result = score_candidate_signals(decisions)
 
-    assert result["share_score"] == case["expected_score"]
-    assert result["signals_present"] == case["expected_counts"]["present"]
-    assert result["signals_absent"] == case["expected_counts"]["absent"]
-    assert result["signals_unsupported_or_not_evaluable"] == case[
-        "expected_counts"
-    ]["unsupported_or_not_evaluable"]
-    assert sum(bucket["score"] for bucket in result["per_bucket"].values()) == result[
-        "share_score"
-    ]
+    scoring = result["scoring"]
+    assert scoring["share_score"] == case["expected_score"]
+    assert scoring["state_counts"] == case["expected_counts"]
+    assert (
+        sum(bucket["score"] for bucket in scoring["per_bucket"].values())
+        == scoring["share_score"]
+    )
 
 
-def test_missing_and_explicit_none_share_the_third_state_without_shrinking_denominator():
+def test_missing_and_explicit_none_are_distinct_without_shrinking_denominator():
     result = score_candidate_signals({"S1": True, "R1": None})
 
-    assert result["share_score"] == 4.0
-    assert result["denominator"] == 25
-    assert result["signals_present"] == 1
-    assert result["signals_unsupported_or_not_evaluable"] == 24
-    states = {row["id"]: row["state"] for row in result["signal_results"]}
-    assert states["R1"] == "unsupported_or_not_evaluable"
-    assert states["E5"] == "unsupported_or_not_evaluable"
+    assert result["scoring"]["share_score"] == 4.0
+    assert result["scoring"]["denominator"] == 25
+    assert result["scoring"]["state_counts"] == {
+        "present": 1,
+        "absent": 0,
+        "unsupported": 0,
+        "not_evaluable": 1,
+        "source_missing": 23,
+        "failed": 0,
+    }
+    states = {row["id"]: row["state"] for row in result["signals"]}
+    assert states["R1"] == "not_evaluable"
+    assert states["E5"] == "source_missing"
 
 
 @pytest.mark.parametrize("outcome", EXPECTED_REPORTED_UNSCORED)
-def test_reported_outcomes_are_rejected(outcome):
-    with pytest.raises(CandidateInputError, match="reported outcome"):
-        score_candidate_signals({outcome: True})
+def test_reported_outcomes_are_normalized_but_never_scored(outcome):
+    result = score_candidate_signals({"S1": True, outcome: 999})
+    assert result["scoring"]["share_score"] == 4.0
+    assert result["reported_unscored"][outcome] == 999
 
 
-@pytest.mark.parametrize("unknown", ["citation_count", "Rc1", "X1", "s1"])
+@pytest.mark.parametrize("unknown", ["bogus", "Rc1", "X1", "s1"])
 def test_unknown_fields_and_detector_ids_are_rejected(unknown):
     with pytest.raises(CandidateInputError, match="unknown"):
         score_candidate_signals({unknown: True})
 
 
 @pytest.mark.parametrize("value", [0, 1, "true", [], {}])
-def test_only_real_tri_state_values_are_accepted(value):
-    with pytest.raises(CandidateInputError, match="True, False, or None"):
+def test_invalid_signal_decisions_are_rejected(value):
+    with pytest.raises(CandidateInputError):
         score_candidate_signals({"S1": value})
 
 
@@ -106,11 +112,14 @@ def test_result_is_deterministic_json_and_does_not_mutate_input():
     assert decisions == original
     assert first == second
     assert json.loads(json.dumps(first)) == first
-    assert first["rubric_version"] == "2.0.0-beta.1"
-    assert first["implementation_version"] == "0.2.0"
+    assert first["rubric"]["version"] == "2.0.0-beta.1"
+    assert first["producer"] == {
+        "name": "share-implementation",
+        "version": "0.3.0",
+    }
     assert first["score_kind"] == "share_2_candidate"
-    assert first["adopted"] is False
-    assert first["live"] is False
+    assert first["rubric"]["adopted"] is False
+    assert first["rubric"]["live"] is False
 
 
 def test_manifest_contract_drift_is_refused(tmp_path):
@@ -140,8 +149,8 @@ def test_cli_scores_an_explicit_decision_file(tmp_path, capsys):
 
     assert main([str(decisions)]) == 0
     output = json.loads(capsys.readouterr().out)
-    assert output["share_score"] == 4.0
-    assert output["rubric_status"] == "validated_candidate"
+    assert output["scoring"]["share_score"] == 4.0
+    assert output["rubric"]["status"] == "validated_candidate"
 
 
 def test_legacy_scorer_remains_importable_with_its_historical_result_shape():

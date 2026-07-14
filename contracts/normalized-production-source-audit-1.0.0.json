@@ -1,0 +1,46 @@
+{
+  "audit_contract": {
+    "name": "sharescore-normalized-production-source-audit",
+    "version": "1.0.0",
+    "snapshot_ref": "azure-restored-records-2026-07-14",
+    "database_table": "records",
+    "record_count": 76402788,
+    "postgresql_version": "14.23",
+    "observed_at": "2026-07-14"
+  },
+  "streaming_transport_probe": {
+    "unsafe_transport": "postgres-copy-text-row-to-json-jsonl",
+    "unsafe_reason": "COPY text encoding doubles JSON backslashes, so directly parsing its stdout as JSON Lines changes escaped source values.",
+    "required_transport": "postgres-psql-row-to-json-text-jsonl-v1",
+    "required_projection": "row_to_json(r)::text",
+    "required_order": "r.id COLLATE \"C\" ASC",
+    "client_encoding": "UTF8",
+    "headers": false,
+    "footers": false
+  },
+  "numeric_domain_scan": {
+    "negative_counts": {
+      "citation_count": 0,
+      "views": 0,
+      "download_count": 0,
+      "impulse": 0,
+      "age": 58
+    },
+    "non_finite_counts": {
+      "influence": 0,
+      "stewardship_score": 0,
+      "harmonization_score": 0,
+      "access_score": 0,
+      "engagement_score": 0,
+      "non_reuse_score": 0,
+      "reuse_score": 0,
+      "share_score": 0
+    }
+  },
+  "scoring_disposition": {
+    "age": "Signed integer values are accepted and ignored; the 58 negative values are not scoring evidence and do not fail a record.",
+    "outcome_fields": "views, download_count, citation_count, influence, and impulse are never scoring evidence.",
+    "legacy_score_fields": "stewardship_score, harmonization_score, access_score, engagement_score, non_reuse_score, reuse_score, and share_score are ignored.",
+    "non_finite_policy": "The strict finite-number schema is retained because the exact 76,402,788-row snapshot contains zero non-finite values in every float field."
+  }
+}

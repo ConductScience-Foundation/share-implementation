@@ -1,9 +1,10 @@
 # Reproducing SHARE Implementation Results
 
-This repository contains two reproducibility paths with different meanings:
+This repository contains three reproducibility paths with different meanings:
 
 1. the opt-in SHARE `2.0.0-beta.1` candidate aggregator, which is deterministic and works from explicit signal decisions; and
-2. the historical methodology prototype, which depends on external repository snapshots and inline mappings.
+2. the pinned normalized-production adapter and streaming CSV shard runner; and
+3. the historical methodology prototype, which depends on external repository snapshots and inline mappings.
 
 The candidate is validated but not adopted and not live. Reproducing it does not reproduce the current public score at https://sharescore.org/.
 
@@ -51,7 +52,10 @@ The candidate scorer fails closed if the pinned version, status, 25 signal IDs, 
 
 ## Reproduce candidate aggregation
 
-Prepare a JSON object mapping candidate signal IDs to `true`, `false`, or `null`. Missing keys and `null` both mean unsupported or not evaluable.
+Prepare a flat JSON object mapping candidate signal IDs to booleans, `null`, or
+explicit terminal-state strings. `true` means `present`, `false` means
+`absent`, explicit `null` means `not_evaluable`, and an omitted signal means
+`source_missing`. The other explicit states are `unsupported` and `failed`.
 
 ```json
 {
@@ -69,9 +73,112 @@ Run the opt-in scorer:
 python -m scoring.share2_candidate decisions.json
 ```
 
-The result uses a fixed denominator of 25 and awards four points per present signal. For the example above, the score is 12.0. Unsupported signals never shrink the denominator. Outcome measures such as views, downloads, citations, derivatives, and mentions are not accepted as score inputs.
+The result uses a fixed denominator of 25 and awards four points per present
+signal. For the example above, the score is 12.0. Every non-present terminal
+state earns zero without shrinking the denominator. Views, downloads,
+citations, derivatives, and mentions may be supplied through the strict
+per-record envelope or their documented flat count aliases; they are normalized
+under `reported_unscored` and never enter score math.
 
-This step reproduces aggregation only. It does not infer the 25 decisions from a repository record and does not certify an adapter.
+The canonical result schema is
+`contracts/share-score-result-1.0.0.json`, with SHA-256
+`15511852313787f6015fecdcc2a009353d9ce4015cb794d3b631595367a78b3e`.
+Each result records producer and rubric identity, all 25 terminal states,
+evidence receipts, fixed score math, per-bucket state counts, record identity,
+and normalized outcomes. The runtime validator recomputes state counts, bucket
+totals, and the final score and rejects unknown fields.
+
+This step reproduces aggregation only. Repository-record decisions are handled
+by the separately pinned normalized-production adapter below.
+
+## Reproduce normalized production adaptation
+
+Verify the exact source and policy artifacts:
+
+```text
+normalized-production-snapshot-1.0.0.json = 59a0c98aea60bc819bc1e161a5ac6382b11fe208ae84b64ef2e80813796e98e6
+normalized-production-source-audit-1.0.0.json = f736cffe465f8f9a558b4cfde08ebee7b8bcc69c8617a446a7a547fa03452659
+normalized-production-policies-1.0.0.json = 6c9f5ceb5c02bbf71b91ac888f902369265beaa420b014f06e4270ac9eaba2fa
+share-pledge-mapping-receipt-1.0.0.json = 5f5d759342b3b7d3b5a390aaabc3b714a84e077660961a558425b9f9dea246dc
+adapter identity = 171f4dda4ff6127d4617cadb253833d39019a1b3868072a8449be23da50d8d85
+scorer identity = cf187a59239fe974a69b4f30aeaf1d3ce82f0ac1746a68a691dad51921a17b62
+```
+
+The receipt freezes the exact supported, not-evaluable, and unsupported
+partition plus the versioned rule IDs and pledge mapping digest for every
+repository. Its 45 pledge-level `not_evaluable` mappings remain terminal
+zero-point decisions; support ceilings count executable rules only.
+
+The source audit pins the exact 76,402,788-row numeric preflight: zero negative
+values in citation, view, download, and impulse outcomes; zero non-finite
+values in influence and every legacy score float; and 58 negative ages.
+`age`, outcomes, and legacy scores remain unscored, and signed ages are valid.
+
+The production export must be raw JSON Lines from `psql -X -qAt`, projected as
+`row_to_json(r)::text`, with `PGCLIENTENCODING=UTF8`, pager disabled, and rows
+ordered by `r.id COLLATE "C" ASC`. Direct `COPY ... TO STDOUT` text is forbidden
+because COPY text escaping doubles JSON backslashes and changes decoded source
+values. `id` and `repository` are required; DOI, publication date, title, and
+keywords may be null. Database `id` is both the backend record ID and source
+record key.
+
+```bash
+set -o pipefail
+export PGCLIENTENCODING=UTF8
+
+psql "$DATABASE_URL" -X -qAt -P pager=off -v ON_ERROR_STOP=1 \
+  --command "SELECT row_to_json(r)::text FROM records AS r WHERE r.repository = 'openaire' ORDER BY r.id COLLATE \"C\" ASC" |
+python -m scoring.shard_production_snapshot \
+  --output-dir openaire-source-shards \
+  --manifest openaire-source-shards.manifest.json \
+  --repository openaire --shard-count 1024 \
+  --expected-count <canonical-repository-count> \
+  --source-snapshot-ref <snapshot-ref> \
+  --source-manifest-uri <canonical-source-manifest-uri> \
+  --source-manifest-sha256 <64-hex-digest>
+```
+
+Run `python -m scoring.shard_production_snapshot --help` and pipe the global
+stream through it under `set -o pipefail`. The splitter uses the versioned
+`sha256-record-id-mod-v1` rule to produce bounded JSONL files without buffering
+the corpus and compares IDs in exact UTF-8 byte order. Manifest contract
+`1.0.1` binds the canonical source-snapshot manifest URI/hash and pins the
+exact raw input and every output shard's ID, row count, byte count, and SHA-256
+checksum. `--expected-count` is mandatory; expected, input, and output counts
+must all match before any final shard or manifest is published. This makes an
+early upstream `psql` EOF fail closed even before shell pipe failure is handled.
+
+Run `python -m scoring.score_production_snapshot --help` for the complete shard
+interface. Every invocation requires source and eligibility manifest hashes,
+SemVer pledge identity, run/shard identity, partition algorithm, exact expected
+count, and an output manifest path. A shard is not published unless row count,
+terminal coverage, strict ordering, partition membership, and checksums
+reconcile. OpenAIRE must be split into bounded shards before scoring.
+
+The exact bulk artifact format is UTF-8 RFC4180 CSV with LF separators and a
+required `record-scores-csv-v1` header. Signal bit order is S1-S5, H1-H5,
+A1-A5, R1-R5, E1-E5. The runner emits `supported_mask`, `evaluable_mask`,
+`passed_mask`, `source_missing_mask`, and `failed_mask`, then calculates the
+same canonical `share2-record-score-v1` digest used by the backend loader.
+Pledge-level not-evaluable signals set supported bits without evaluable bits.
+On failed rows, only executable-rule bits are failed.
+
+Canonical evidence JSONL is optional and bounded to at most 10,000 canary rows.
+The full run reconstructs terminal states from the masks and pinned
+policy/pledge identities without the storage and I/O cost of a 76-million-row
+evidence sidecar.
+
+Run the deterministic local performance check with:
+
+```bash
+python -m benchmarks.benchmark_normalized_production --records 10000
+```
+
+The 2026-07-14 Windows/Python 3.12.10 baseline measured 246.83 canonical API
+records/second and 2,838.29 complete JSONL-to-CSV records/second. The complete
+path includes source hashing, parsing, scoring, CSV serialization, durable
+flushes, and manifest reconciliation; it excludes synthetic input generation
+and the guarded psql export.
 
 ## Run parity and regression checks
 
@@ -83,9 +190,19 @@ The offline suite verifies:
 
 - byte parity with the pinned manifest;
 - the exact signal identifiers and fixed `/25` arithmetic;
-- all-present, all-absent, all-unsupported, and mixed tri-state fixtures;
-- rejection of outcomes, detector IDs, unknown keys, and non-boolean values;
-- deterministic output and contract-drift refusal; and
+- every terminal state, fixed-denominator behavior, and cross-repository golden
+  fixture semantics;
+- evidence receipt normalization and canonical outcome-alias handling;
+- rejection of detector IDs, unknown fields, malformed nested values, invalid
+  outcome counts, conflicting aliases, and invalid terminal states;
+- canonical-result tamper detection;
+- deterministic output and contract-drift refusal;
+- exact per-repository support ceilings and positive, negative, missing, and
+  malformed production fixtures;
+- backend mask, status, and digest parity; sorted CSV; dead-letter
+  reconciliation; checkpoint resume; bounded evidence output; exact psql byte
+  preservation; C-collation/UTF-8 ordering; truncated-stream refusal;
+  deterministic sharding; and hash-partition enforcement; and
 - preservation of the historical scorer's return shape.
 
 ## Historical methodology prototype
@@ -112,4 +229,9 @@ Historical filenames such as `unified_scores_v2.json` and `results/validation_v2
 
 ## Reproducibility boundary
 
-A full repository rescore requires separately versioned adapters, source snapshots, provenance receipts, and adapter-level parity fixtures. Those artifacts are not claimed by component version `0.2.0`. Until they exist, candidate inputs must be explicit, independently measured signal decisions.
+A production rescore requires the restored database export, source and
+eligibility manifests, matching versioned pledges, and backend run/shard IDs.
+Component `0.3.0` supplies the deterministic flattened adapter and artifact
+builder; it does not claim that flattened evidence is equivalent to a richer
+repository-native adapter. Unsupported and missing states remain visible and
+keep the fixed denominator of 25.

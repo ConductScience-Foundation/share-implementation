@@ -4,15 +4,18 @@ This module aggregates already-measured signal decisions. It deliberately does
 not infer decisions from repository records: repository adapters require their
 own evidence, provenance, and parity validation.
 
-Input decisions are tri-state:
+Input decisions end in one of six terminal states:
 
 * ``True``: the signal is present and earns four points.
 * ``False``: the signal is evaluable but absent and earns zero points.
-* ``None`` or a missing key: the signal is unsupported or not evaluable and
-  earns zero points without shrinking the fixed denominator of 25.
+* ``None``: the signal is not evaluable and earns zero points.
+* An omitted key: source evidence is missing and earns zero points.
+* ``unsupported``, ``not_evaluable``, ``source_missing``, and ``failed`` may be
+  named explicitly. Structured decisions may attach evidence receipts.
 
 Views, downloads, citations, derivatives, and mentions are reported outcomes,
-not score inputs. Unknown or outcome keys are rejected.
+not score inputs. Their canonical names and documented count aliases are
+normalized. Unknown fields and malformed nested values are rejected.
 """
 
 from __future__ import annotations
@@ -20,17 +23,22 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Mapping, Optional, Sequence, Union
 
+from .result_contract import (
+    RESULT_CONTRACT_FILENAME,
+    ScoreResultContractError,
+    build_canonical_result,
+    verify_result_contract_schema,
+)
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_MANIFEST_PATH = (
-    PROJECT_ROOT / "contracts" / "share-rubric-2.0.0-beta.1.json"
-)
-IMPLEMENTATION_VERSION = (
-    PROJECT_ROOT / "VERSION"
-).read_text(encoding="utf-8").strip()
+DEFAULT_MANIFEST_PATH = PROJECT_ROOT / "contracts" / "share-rubric-2.0.0-beta.1.json"
+DEFAULT_RESULT_CONTRACT_PATH = PROJECT_ROOT / "contracts" / RESULT_CONTRACT_FILENAME
+IMPLEMENTATION_VERSION = (PROJECT_ROOT / "VERSION").read_text(encoding="utf-8").strip()
 
 EXPECTED_MANIFEST_VERSION = "1.0.0"
 EXPECTED_RUBRIC_VERSION = "2.0.0-beta.1"
@@ -137,8 +145,7 @@ def _validate_manifest(manifest: Mapping[str, Any]) -> None:
         "unsupported and non-evaluable signals must score zero",
     )
     _require(
-        tuple(contract.get("reported_unscored", ()))
-        == EXPECTED_REPORTED_UNSCORED,
+        tuple(contract.get("reported_unscored", ())) == EXPECTED_REPORTED_UNSCORED,
         "reported outcome fields moved",
     )
 
@@ -210,126 +217,84 @@ def candidate_signal_ids(
     return tuple(row["id"] for row in _manifest_rows(document))
 
 
-def _decision_state(value: Optional[bool]) -> str:
-    if value is True:
-        return "present"
-    if value is False:
-        return "absent"
-    return "unsupported_or_not_evaluable"
+@lru_cache(maxsize=1)
+def load_result_contract_schema() -> dict[str, Any]:
+    """Load and verify the exact canonical score-result JSON Schema."""
+
+    try:
+        payload = DEFAULT_RESULT_CONTRACT_PATH.read_bytes()
+    except OSError as exc:
+        raise CandidateContractError(
+            f"cannot load result contract at {DEFAULT_RESULT_CONTRACT_PATH}: {exc}"
+        ) from exc
+    try:
+        return verify_result_contract_schema(payload)
+    except ScoreResultContractError as exc:
+        raise CandidateContractError(str(exc)) from exc
 
 
 def score_candidate_signals(
-    decisions: Mapping[str, Optional[bool]],
+    decisions: Mapping[str, Any],
     *,
     manifest_path: Optional[Union[Path, str]] = None,
+    record_id: Optional[str] = None,
+    repository_id: Optional[str] = None,
+    reported_unscored: Optional[Mapping[str, Optional[int]]] = None,
 ) -> dict[str, Any]:
     """Score caller-measured decisions under the pinned beta contract.
 
-    This function never reads raw repository records or outcome values. It
-    accepts only the exact candidate signal IDs and ``True``/``False``/``None``
-    decisions.
+    The historical flat signal mapping remains supported. A caller may also
+    pass the strict record envelope directly or supply record identity and
+    reported outcomes through keyword arguments. Reported outcomes are
+    normalized but never affect the score.
     """
 
     if not isinstance(decisions, Mapping):
-        raise CandidateInputError("decisions must be a mapping of signal ID to tri-state value")
+        raise CandidateInputError("decisions must be a mapping")
 
     manifest = load_candidate_manifest(manifest_path)
-    contract = manifest["contract"]
-    rows = _manifest_rows(manifest)
-    signal_ids = {row["id"] for row in rows}
-    outcomes = {name.casefold() for name in contract["reported_unscored"]}
+    load_result_contract_schema()
 
-    for signal_id, value in decisions.items():
-        if not isinstance(signal_id, str):
-            raise CandidateInputError("signal IDs must be strings")
-        if signal_id.casefold() in outcomes:
+    payload: Mapping[str, Any] = decisions
+    if (
+        record_id is not None
+        or repository_id is not None
+        or reported_unscored is not None
+    ):
+        if "signals" in decisions:
             raise CandidateInputError(
-                f"{signal_id!r} is a reported outcome and is excluded from SHARE 2.0 scoring"
+                "record identity or reported outcomes cannot be supplied twice"
             )
-        if signal_id not in signal_ids:
-            raise CandidateInputError(f"unknown SHARE 2.0 candidate signal ID: {signal_id}")
-        if value is not True and value is not False and value is not None:
-            raise CandidateInputError(
-                f"{signal_id} must be True, False, or None; got {value!r}"
-            )
+        payload = {
+            "record_id": record_id,
+            "repository_id": repository_id,
+            "signals": dict(decisions),
+            "reported_unscored": dict(reported_unscored or {}),
+        }
 
-    counts = {
-        "present": 0,
-        "absent": 0,
-        "unsupported_or_not_evaluable": 0,
-    }
-    bucket_results: dict[str, dict[str, Any]] = {}
-    signal_results: list[dict[str, Any]] = []
-
-    for row in rows:
-        signal_id = row["id"]
-        value = decisions.get(signal_id)
-        state = _decision_state(value)
-        points = EXPECTED_POINTS_PER_SIGNAL if value is True else 0
-        counts[state] += 1
-
-        bucket = bucket_results.setdefault(
-            row["bucket_id"],
-            {
-                "name": row["bucket_name"],
-                "score": 0,
-                "max_score": 20,
-                "present": 0,
-                "absent": 0,
-                "unsupported_or_not_evaluable": 0,
-            },
+    try:
+        return build_canonical_result(
+            payload,
+            manifest=manifest,
+            producer_name="share-implementation",
+            producer_version=IMPLEMENTATION_VERSION,
         )
-        bucket["score"] += points
-        bucket[state] += 1
-        signal_results.append(
-            {
-                "id": signal_id,
-                "name": row["name"],
-                "bucket": row["bucket_id"],
-                "state": state,
-                "points": points,
-            }
-        )
-
-    score = round(
-        100.0 * counts["present"] / EXPECTED_DENOMINATOR,
-        2,
-    )
-    return {
-        "score_kind": "share_2_candidate",
-        "share_score": score,
-        "implementation_version": IMPLEMENTATION_VERSION,
-        "rubric_version": contract["version"],
-        "rubric_status": contract["status"],
-        "adopted": contract["adopted"],
-        "live": contract["live"],
-        "manifest_version": manifest["manifest_version"],
-        "manifest_file": DEFAULT_MANIFEST_PATH.name,
-        "manifest_sha256": EXPECTED_MANIFEST_SHA256,
-        "fingerprints": dict(manifest["fingerprints"]),
-        "denominator": EXPECTED_DENOMINATOR,
-        "points_per_signal": EXPECTED_POINTS_PER_SIGNAL,
-        "signals_total": EXPECTED_DENOMINATOR,
-        "signals_present": counts["present"],
-        "signals_absent": counts["absent"],
-        "signals_unsupported_or_not_evaluable": counts[
-            "unsupported_or_not_evaluable"
-        ],
-        "per_bucket": bucket_results,
-        "signal_results": signal_results,
-        "reported_unscored": list(contract["reported_unscored"]),
-        "source": dict(manifest["source"]),
-    }
+    except ScoreResultContractError as exc:
+        raise CandidateInputError(str(exc)) from exc
 
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
-            "Score an explicit JSON mapping of SHARE 2.0 beta signal IDs to "
-            "true, false, or null. This does not derive decisions from raw records."
+            "Score a flat SHARE 2.0 decision mapping or strict per-record JSON "
+            "envelope. This does not derive decisions from raw records."
         )
     )
-    parser.add_argument("decisions", type=Path, help="JSON file containing the 25 signal decisions")
+    parser.add_argument(
+        "decisions",
+        type=Path,
+        help="JSON file containing signal decisions or a per-record envelope",
+    )
     return parser
 
 
@@ -339,7 +304,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     try:
         decisions = json.loads(args.decisions.read_text(encoding="utf-8"))
         result = score_candidate_signals(decisions)
-    except (OSError, json.JSONDecodeError, CandidateContractError, CandidateInputError) as exc:
+    except (
+        OSError,
+        json.JSONDecodeError,
+        CandidateContractError,
+        CandidateInputError,
+    ) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2, sort_keys=False))
     return 0

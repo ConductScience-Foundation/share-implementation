@@ -1,0 +1,65 @@
+{
+  "input": {
+    "record_id": "10.1234/example.dataset",
+    "repository_id": "example-repository",
+    "signals": {
+      "S1": {
+        "state": "present",
+        "evidence": [
+          {
+            "kind": "source_field",
+            "source": "https://example.org/api/records/123",
+            "locator": "$.metadata.spatial",
+            "observed_at": "2026-07-14T12:00:00Z",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "note": "Structured geographic coverage was supplied by the depositor."
+          }
+        ]
+      },
+      "S2": false,
+      "S3": "unsupported",
+      "S4": "not_evaluable",
+      "S5": "source_missing",
+      "H1": {
+        "state": "failed",
+        "evidence": [
+          {
+            "kind": "error",
+            "source": "https://example.org/api/records/123",
+            "locator": "$.metadata.methods",
+            "observed_at": "2026-07-14T12:00:00Z",
+            "sha256": null,
+            "note": "The source field could not be parsed."
+          }
+        ]
+      },
+      "R1": true
+    },
+    "reported_unscored": {
+      "view_count": 12,
+      "downloads": 7,
+      "citation_count": 3,
+      "derived_count": 2,
+      "mentions": 1
+    }
+  },
+  "expected": {
+    "share_score": 8.0,
+    "semantic_result_sha256": "1827c90ed51c03e592cbc62c291742d05f096af87e22e7a449e82fc9efdbf9db",
+    "state_counts": {
+      "present": 2,
+      "absent": 1,
+      "unsupported": 1,
+      "not_evaluable": 1,
+      "source_missing": 19,
+      "failed": 1
+    },
+    "reported_unscored": {
+      "views": 12,
+      "downloads": 7,
+      "citations": 3,
+      "derivatives": 2,
+      "mentions": 1
+    }
+  }
+}

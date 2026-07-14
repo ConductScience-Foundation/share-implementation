@@ -1,0 +1,130 @@
+{
+  "receipt_contract": {
+    "name": "share-pledge-mapping-receipt",
+    "version": "1.0.0",
+    "pledge_version": "2.0.0-beta.1",
+    "canonicalization": "json-sort-keys-v1"
+  },
+  "repositories": [
+    {
+      "id": "clinicaltrials",
+      "mapping_sha256": "308e1e58b7b27f0a6d6ccc00cb69d74afc218243c8cf0a5e4542f20582d1053d",
+      "supported": {
+        "A1": "access.declared.v1",
+        "E3": "funding.present.v1"
+      },
+      "not_evaluable": ["S1", "S2", "S4", "S5", "H1", "H5", "A2", "A3", "A4"],
+      "unsupported": ["S3", "H2", "H3", "H4", "A5", "R1", "R2", "R3", "R4", "R5", "E1", "E2", "E4", "E5"]
+    },
+    {
+      "id": "dryad",
+      "mapping_sha256": "1c5eb40e3a0e530f84fdfa9f3c6a71e28b3a7f0309b9bbfde0999237dd8a0c71",
+      "supported": {
+        "H5": "description.substantive.v1",
+        "A1": "access.declared.v1",
+        "A2": "license.recognized.v1",
+        "A3": "license.open-data.v1",
+        "A4": "embargo.inactive.v1",
+        "E3": "funding.present.v1"
+      },
+      "not_evaluable": ["S1", "S2", "S4", "S5", "H1", "R1", "E4"],
+      "unsupported": ["S3", "H2", "H3", "H4", "A5", "R2", "R3", "R4", "R5", "E1", "E2", "E5"]
+    },
+    {
+      "id": "edi",
+      "mapping_sha256": "8f4572c580bcbb9c74016ff9b1f6179802635ff1d78b140ac4692c1e34611b0b",
+      "supported": {
+        "H5": "description.substantive.v1",
+        "A1": "access.declared.v1",
+        "A2": "license.recognized.v1",
+        "A3": "license.open-data.v1",
+        "A4": "embargo.inactive.v1"
+      },
+      "not_evaluable": ["S1", "S2", "S4", "S5", "H1", "R1", "E3"],
+      "unsupported": ["S3", "H2", "H3", "H4", "A5", "R2", "R3", "R4", "R5", "E1", "E2", "E4", "E5"]
+    },
+    {
+      "id": "figshare",
+      "mapping_sha256": "36d88ff64ebd8ef280633901002e14e0171bf05e605ecebb3c8d6f3d5ba3a5cf",
+      "supported": {},
+      "not_evaluable": [],
+      "unsupported": ["S1", "S2", "S3", "S4", "S5", "H1", "H2", "H3", "H4", "H5", "A1", "A2", "A3", "A4", "A5", "R1", "R2", "R3", "R4", "R5", "E1", "E2", "E3", "E4", "E5"]
+    },
+    {
+      "id": "geo",
+      "mapping_sha256": "d786a95f7407736c069b68d6e3b618fb7754fb6822edf81f0783be08c3924aec",
+      "supported": {
+        "S4": "geo.subject-type.v1",
+        "H1": "geo.overall-design.v1",
+        "H5": "description.substantive.v1"
+      },
+      "not_evaluable": ["S1", "S2", "S5", "A1", "A2", "A3", "A4"],
+      "unsupported": ["S3", "H2", "H3", "H4", "A5", "R1", "R2", "R3", "R4", "R5", "E1", "E2", "E3", "E4", "E5"]
+    },
+    {
+      "id": "nasa",
+      "mapping_sha256": "ccc26f8ef60c5b2a0798968b266d6b3ce0abc7127fdf81e12fede41454dce063",
+      "supported": {
+        "H5": "description.substantive.v1",
+        "A1": "access.declared.v1",
+        "A2": "license.recognized.v1",
+        "A3": "license.open-data.v1",
+        "A4": "embargo.inactive.v1"
+      },
+      "not_evaluable": ["S1", "S2", "S5", "H1"],
+      "unsupported": ["S3", "S4", "H2", "H3", "H4", "A5", "R1", "R2", "R3", "R4", "R5", "E1", "E2", "E3", "E4", "E5"]
+    },
+    {
+      "id": "openaire",
+      "mapping_sha256": "6718437c297f67a23463ec7a5db45d9c30ed244ad8f7e144adc842c2f2171fe8",
+      "supported": {
+        "A1": "access.declared.v1",
+        "A2": "license.recognized.v1",
+        "A3": "license.open-data.v1",
+        "A4": "embargo.inactive.v1"
+      },
+      "not_evaluable": ["S2"],
+      "unsupported": ["S1", "S3", "S4", "S5", "H1", "H2", "H3", "H4", "H5", "A5", "R1", "R2", "R3", "R4", "R5", "E1", "E2", "E3", "E4", "E5"]
+    },
+    {
+      "id": "openneuro",
+      "mapping_sha256": "a5ed90ee60157be2c644d87b49aa747e805b4251225d066affa96849a6b9046b",
+      "supported": {
+        "A2": "license.recognized.v1",
+        "A3": "license.open-data.v1",
+        "R1": "readme.present.v1",
+        "E4": "openneuro.version-doi.v1"
+      },
+      "not_evaluable": ["S2", "S4", "A1", "A4", "E3"],
+      "unsupported": ["S1", "S3", "S5", "H1", "H2", "H3", "H4", "H5", "A5", "R2", "R3", "R4", "R5", "E1", "E2", "E5"]
+    },
+    {
+      "id": "osf",
+      "mapping_sha256": "399aa3117aa7800d9ad9bf757d035eee9c528cbd0617ee717e7b5d053c50322a",
+      "supported": {},
+      "not_evaluable": [],
+      "unsupported": ["S1", "S2", "S3", "S4", "S5", "H1", "H2", "H3", "H4", "H5", "A1", "A2", "A3", "A4", "A5", "R1", "R2", "R3", "R4", "R5", "E1", "E2", "E3", "E4", "E5"]
+    },
+    {
+      "id": "sra",
+      "mapping_sha256": "409564e691ec70cb189b8b1884fc996e76ba7560bff4e5fabd4c3a4c25ea9baf",
+      "supported": {},
+      "not_evaluable": [],
+      "unsupported": ["S1", "S2", "S3", "S4", "S5", "H1", "H2", "H3", "H4", "H5", "A1", "A2", "A3", "A4", "A5", "R1", "R2", "R3", "R4", "R5", "E1", "E2", "E3", "E4", "E5"]
+    },
+    {
+      "id": "zenodo",
+      "mapping_sha256": "b37143845cf8fd52d68182e3b64a9a443d1d3f073409e18a238c09cb93e6bc92",
+      "supported": {
+        "H5": "description.substantive.v1",
+        "A1": "access.declared.v1",
+        "A2": "license.recognized.v1",
+        "A3": "license.open-data.v1",
+        "A4": "embargo.inactive.v1",
+        "E3": "funding.present.v1"
+      },
+      "not_evaluable": ["S1", "S2", "S4", "S5", "H1"],
+      "unsupported": ["S3", "H2", "H3", "H4", "A5", "R1", "R2", "R3", "R4", "R5", "E1", "E2", "E4", "E5"]
+    }
+  ]
+}

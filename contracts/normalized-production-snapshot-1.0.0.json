@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sharescore.org/contracts/normalized-production-snapshot-1.0.0.json",
+  "title": "ShareScore normalized production snapshot",
+  "description": "Flattened export vocabulary for the restored ShareScore production records. The wrapped records array is an archival transport; the production streaming transport is raw psql unaligned/tuples-only row_to_json::text JSON Lines. Only records.id and records.repository are universal identity fields; older artifacts without them are not eligible production inputs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "records"
+  ],
+  "properties": {
+    "records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/record"
+      }
+    }
+  },
+  "$defs": {
+    "nullableNumber": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "nullableInteger": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "nullableString": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "repository"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "doi": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "repository": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pub_date": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "citation_count": {
+          "$ref": "#/$defs/nullableInteger"
+        },
+        "influence": {
+          "$ref": "#/$defs/nullableNumber"
+        },
+        "impulse": {
+          "$ref": "#/$defs/nullableInteger"
+        },
+        "views": {
+          "$ref": "#/$defs/nullableInteger"
+        },
+        "title": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "age": {
+          "$ref": "#/$defs/nullableInteger"
+        },
+        "access_right": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "license_tag": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "embargo_date": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "funder_id": {
+          "type": "boolean"
+        },
+        "keywords": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "description": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "has_readme": {
+          "type": "boolean"
+        },
+        "download_count": {
+          "$ref": "#/$defs/nullableInteger"
+        },
+        "jsonld_wrapper": {
+          "type": "boolean"
+        },
+        "jsonld_provided": {
+          "type": "boolean"
+        },
+        "data_dict": {
+          "type": "boolean"
+        },
+        "provenance_trail": {
+          "type": "boolean"
+        },
+        "version_ledger": {
+          "type": "boolean"
+        },
+        "cross_version_diff": {
+          "type": "boolean"
+        },
+        "example_notebook": {
+          "type": "boolean"
+        },
+        "versioning_available": {
+          "type": "boolean"
+        },
+        "download_available": {
+          "type": "boolean"
+        },
+        "complete_core_metadata": {
+          "type": "boolean"
+        },
+        "resource_type": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "stewardship_score": {
+          "$ref": "#/$defs/nullableNumber"
+        },
+        "harmonization_score": {
+          "$ref": "#/$defs/nullableNumber"
+        },
+        "access_score": {
+          "$ref": "#/$defs/nullableNumber"
+        },
+        "engagement_score": {
+          "$ref": "#/$defs/nullableNumber"
+        },
+        "non_reuse_score": {
+          "$ref": "#/$defs/nullableNumber"
+        },
+        "reuse_score": {
+          "$ref": "#/$defs/nullableNumber"
+        },
+        "share_score": {
+          "$ref": "#/$defs/nullableNumber"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-source-schema": {
+    "name": "sharescore-normalized-production-snapshot",
+    "version": "1.0.0",
+    "database_table": "records",
+    "record_id_field": "id",
+    "source_record_key_field": "id",
+    "repository_field": "repository",
+    "archival_transport": "records-json",
+    "streaming_transport": {
+      "name": "postgres-psql-row-to-json-text-jsonl",
+      "version": "1.0.0",
+      "client": "psql",
+      "required_options": [
+        "-X",
+        "-q",
+        "-A",
+        "-t",
+        "-P pager=off",
+        "-v ON_ERROR_STOP=1"
+      ],
+      "client_encoding": "UTF8",
+      "projection": "row_to_json(r)::text",
+      "order_by": "r.id COLLATE \"C\" ASC",
+      "id_order": "utf8-bytewise-v1",
+      "headers": false,
+      "footers": false,
+      "copy_text_encoding": false
+    }
+  }
+}

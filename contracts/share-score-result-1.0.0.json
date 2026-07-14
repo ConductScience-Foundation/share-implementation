@@ -1,0 +1,254 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/ConductScience-Foundation/share-framework/main/share/contracts/share-score-result-1.0.0.json",
+  "title": "Canonical SHARE Per-Record Score Result",
+  "description": "Versioned result contract for a single SHARE 2.0 candidate score.",
+  "x-result-contract-version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "result_contract",
+    "score_kind",
+    "record",
+    "producer",
+    "rubric",
+    "scoring",
+    "signals",
+    "reported_unscored"
+  ],
+  "properties": {
+    "result_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "schema_sha256"],
+      "properties": {
+        "name": { "const": "share-score-result" },
+        "version": { "const": "1.0.0" },
+        "schema_sha256": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "score_kind": { "const": "share_2_candidate" },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "repository_id"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nullable_nonempty_string" },
+        "repository_id": { "$ref": "#/$defs/nullable_nonempty_string" }
+      }
+    },
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "version": { "$ref": "#/$defs/semver" }
+      }
+    },
+    "rubric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "status",
+        "adopted",
+        "live",
+        "manifest_version",
+        "manifest_sha256",
+        "semantic_contract_sha256",
+        "evaluation_signal_id_sha256",
+        "prose_specification_version",
+        "validation_suite_version"
+      ],
+      "properties": {
+        "version": { "const": "2.0.0-beta.1" },
+        "status": { "const": "validated_candidate" },
+        "adopted": { "const": false },
+        "live": { "const": false },
+        "manifest_version": { "const": "1.0.0" },
+        "manifest_sha256": {
+          "const": "18a10ca798eacf502519933a08c68ab35457e301580b855471862816c47f638b"
+        },
+        "semantic_contract_sha256": {
+          "const": "f0560741d2014d541a6a5f322985613e92b5c997d4128145f64c7b915e9438a8"
+        },
+        "evaluation_signal_id_sha256": {
+          "const": "2d71498895ccafbca8bcb80122f165222f9b7baa4809a41cf0903d099a29e012"
+        },
+        "prose_specification_version": { "$ref": "#/$defs/semver" },
+        "validation_suite_version": { "$ref": "#/$defs/semver" }
+      }
+    },
+    "scoring": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "denominator",
+        "points_per_signal",
+        "share_score",
+        "state_counts",
+        "per_bucket"
+      ],
+      "properties": {
+        "denominator": { "const": 25 },
+        "points_per_signal": { "const": 4 },
+        "share_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "multipleOf": 4
+        },
+        "state_counts": { "$ref": "#/$defs/state_counts" },
+        "per_bucket": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["S", "H", "A", "R", "E"],
+          "properties": {
+            "S": { "$ref": "#/$defs/bucket_result" },
+            "H": { "$ref": "#/$defs/bucket_result" },
+            "A": { "$ref": "#/$defs/bucket_result" },
+            "R": { "$ref": "#/$defs/bucket_result" },
+            "E": { "$ref": "#/$defs/bucket_result" }
+          }
+        }
+      }
+    },
+    "signals": {
+      "type": "array",
+      "minItems": 25,
+      "maxItems": 25,
+      "items": { "$ref": "#/$defs/signal_result" }
+    },
+    "reported_unscored": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["views", "downloads", "citations", "derivatives", "mentions"],
+      "properties": {
+        "views": { "$ref": "#/$defs/outcome_count" },
+        "downloads": { "$ref": "#/$defs/outcome_count" },
+        "citations": { "$ref": "#/$defs/outcome_count" },
+        "derivatives": { "$ref": "#/$defs/outcome_count" },
+        "mentions": { "$ref": "#/$defs/outcome_count" }
+      }
+    }
+  },
+  "$defs": {
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "nullable_nonempty_string": {
+      "type": ["string", "null"],
+      "minLength": 1
+    },
+    "terminal_state": {
+      "enum": [
+        "present",
+        "absent",
+        "unsupported",
+        "not_evaluable",
+        "source_missing",
+        "failed"
+      ]
+    },
+    "state_counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "present",
+        "absent",
+        "unsupported",
+        "not_evaluable",
+        "source_missing",
+        "failed"
+      ],
+      "properties": {
+        "present": { "type": "integer", "minimum": 0, "maximum": 25 },
+        "absent": { "type": "integer", "minimum": 0, "maximum": 25 },
+        "unsupported": { "type": "integer", "minimum": 0, "maximum": 25 },
+        "not_evaluable": { "type": "integer", "minimum": 0, "maximum": 25 },
+        "source_missing": { "type": "integer", "minimum": 0, "maximum": 25 },
+        "failed": { "type": "integer", "minimum": 0, "maximum": 25 }
+      }
+    },
+    "bucket_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "score", "max_score", "state_counts"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20,
+          "multipleOf": 4
+        },
+        "max_score": { "const": 20 },
+        "state_counts": { "$ref": "#/$defs/state_counts" }
+      }
+    },
+    "evidence_receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "source",
+        "locator",
+        "observed_at",
+        "sha256",
+        "note"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "source_field",
+            "source_file",
+            "api_response",
+            "detector",
+            "policy",
+            "error",
+            "other"
+          ]
+        },
+        "source": { "type": "string", "minLength": 1 },
+        "locator": { "$ref": "#/$defs/nullable_nonempty_string" },
+        "observed_at": { "$ref": "#/$defs/nullable_nonempty_string" },
+        "sha256": {
+          "anyOf": [
+            { "$ref": "#/$defs/sha256" },
+            { "type": "null" }
+          ]
+        },
+        "note": { "$ref": "#/$defs/nullable_nonempty_string" }
+      }
+    },
+    "signal_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "bucket", "state", "points", "evidence"],
+      "properties": {
+        "id": {
+          "pattern": "^[SHARE][1-5]$",
+          "type": "string"
+        },
+        "name": { "type": "string", "minLength": 1 },
+        "bucket": { "enum": ["S", "H", "A", "R", "E"] },
+        "state": { "$ref": "#/$defs/terminal_state" },
+        "points": { "enum": [0, 4] },
+        "evidence": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/evidence_receipt" }
+        }
+      }
+    },
+    "outcome_count": {
+      "type": ["integer", "null"],
+      "minimum": 0
+    }
+  }
+}

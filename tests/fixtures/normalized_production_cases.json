@@ -1,0 +1,330 @@
+{
+  "clinicaltrials": {
+    "source_label": "ClinicalTrials.gov",
+    "ceiling": 8,
+    "positive": {
+      "id": "ct-positive",
+      "doi": null,
+      "repository": "ClinicalTrials.gov",
+      "pub_date": null,
+      "title": null,
+      "keywords": null,
+      "access_right": "controlled",
+      "funder_id": true,
+      "views": 7,
+      "download_count": 3,
+      "citation_count": 2
+    },
+    "negative": {
+      "id": "ct-negative",
+      "repository": "ClinicalTrials.gov",
+      "access_right": "unknown",
+      "funder_id": false
+    },
+    "missing": {
+      "id": "ct-missing",
+      "repository": "ClinicalTrials.gov"
+    },
+    "malformed": {
+      "id": "ct-malformed",
+      "repository": "ClinicalTrials.gov",
+      "funder_id": "false"
+    }
+  },
+  "dryad": {
+    "source_label": "dryad",
+    "ceiling": 24,
+    "positive": {
+      "id": "dryad-positive",
+      "repository": "dryad",
+      "description": "Dryad retains this substantive depositor-authored description with enough concrete methodological and contextual detail to clear the fixed one-hundred-character threshold.",
+      "access_right": "open",
+      "embargo_date": null,
+      "license_tag": "CC0",
+      "funder_id": true
+    },
+    "negative": {
+      "id": "dryad-negative",
+      "repository": "dryad",
+      "description": "short",
+      "access_right": "closed",
+      "license_tag": "cc-by-nc-4.0",
+      "funder_id": false
+    },
+    "missing": {
+      "id": "dryad-missing",
+      "repository": "dryad"
+    },
+    "malformed": {
+      "id": "dryad-malformed",
+      "repository": "dryad",
+      "description": ["not", "flat"]
+    }
+  },
+  "edi": {
+    "source_label": "edi",
+    "ceiling": 20,
+    "positive": {
+      "id": "edi-positive",
+      "repository": "edi",
+      "description": "This EDI package description documents the environmental dataset, its sampling context, and its intended interpretation with more than one hundred normalized characters.",
+      "access_right": "public",
+      "embargo_date": null,
+      "license_tag": "cc-by-4.0"
+    },
+    "negative": {
+      "id": "edi-negative",
+      "repository": "edi",
+      "description": "brief",
+      "access_right": "restricted",
+      "license_tag": "proprietary"
+    },
+    "missing": {
+      "id": "edi-missing",
+      "repository": "edi"
+    },
+    "malformed": {
+      "id": "edi-malformed",
+      "repository": "edi",
+      "access_right": 4
+    }
+  },
+  "figshare": {
+    "source_label": "Figshare",
+    "ceiling": 0,
+    "positive": {
+      "id": "figshare-positive",
+      "repository": "Figshare",
+      "description": "Even rich legacy normalized fields do not establish native provenance for this conservative Figshare fallback adapter.",
+      "access_right": "open",
+      "license_tag": "CC0"
+    },
+    "negative": {
+      "id": "figshare-negative",
+      "repository": "Figshare",
+      "access_right": "closed"
+    },
+    "missing": {
+      "id": "figshare-missing",
+      "repository": "Figshare"
+    },
+    "malformed": {
+      "id": "figshare-malformed",
+      "repository": "Figshare",
+      "share_score": "legacy"
+    }
+  },
+  "geo": {
+    "source_label": "geo",
+    "ceiling": 12,
+    "positive": {
+      "id": "geo-positive",
+      "repository": "geo",
+      "keywords": [
+        "Homo sapiens",
+        "Expression profiling by high throughput sequencing"
+      ],
+      "description": "Series Summary: Transcript abundance was measured across a controlled cohort with biological replicates. Overall Design: Samples were randomized across conditions and sequenced in balanced batches with documented controls and replicate structure.",
+      "citation_count": 99,
+      "version_ledger": true
+    },
+    "negative": {
+      "id": "geo-negative",
+      "repository": "geo",
+      "keywords": [
+        "Homo sapiens",
+        "other"
+      ],
+      "description": "This description is intentionally long enough to satisfy the substantive description signal while omitting any structured overall design section or controlled GEO profiling type."
+    },
+    "missing": {
+      "id": "geo-missing",
+      "repository": "geo",
+      "keywords": null,
+      "description": null
+    },
+    "malformed": {
+      "id": "geo-malformed",
+      "repository": "geo",
+      "keywords": "['not-an-array']"
+    }
+  },
+  "nasa": {
+    "source_label": "nasa",
+    "ceiling": 20,
+    "positive": {
+      "id": "nasa-positive",
+      "repository": "nasa",
+      "description": "NASA provides this substantive dataset description with mission context, variables, coverage, processing notes, and enough detail for a prospective data reuser.",
+      "access_right": "open",
+      "embargo_date": null,
+      "license_tag": "cc-by-4.0"
+    },
+    "negative": {
+      "id": "nasa-negative",
+      "repository": "nasa",
+      "description": "N/A",
+      "access_right": "closed",
+      "license_tag": "copyright"
+    },
+    "missing": {
+      "id": "nasa-missing",
+      "repository": "nasa"
+    },
+    "malformed": {
+      "id": "nasa-malformed",
+      "repository": "nasa",
+      "license_tag": false
+    }
+  },
+  "openaire": {
+    "source_label": "openaire",
+    "ceiling": 16,
+    "positive": {
+      "id": "openaire-positive",
+      "repository": "openaire",
+      "access_right": "open",
+      "embargo_date": null,
+      "license_tag": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "negative": {
+      "id": "openaire-negative",
+      "repository": "openaire",
+      "access_right": "embargoed",
+      "license_tag": "cc-by-nd-4.0"
+    },
+    "missing": {
+      "id": "openaire-missing",
+      "repository": "openaire"
+    },
+    "malformed": {
+      "id": "openaire-malformed",
+      "repository": "openaire",
+      "access_right": {"value": "open"}
+    }
+  },
+  "openneuro": {
+    "source_label": "OpenNeuro",
+    "ceiling": 16,
+    "positive": {
+      "id": "openneuro-positive",
+      "doi": "10.18112/openneuro.ds000001.v1.0.0",
+      "repository": "OpenNeuro",
+      "pub_date": null,
+      "title": null,
+      "keywords": null,
+      "license_tag": "CC0",
+      "has_readme": true,
+      "version_ledger": true,
+      "versioning_available": false
+    },
+    "negative": {
+      "id": "openneuro-negative",
+      "repository": "OpenNeuro",
+      "doi": "10.18112/openneuro.ds000001",
+      "license_tag": "cc-by-nc-4.0",
+      "has_readme": false,
+      "version_ledger": false,
+      "versioning_available": false
+    },
+    "missing": {
+      "id": "openneuro-missing",
+      "repository": "OpenNeuro"
+    },
+    "malformed": {
+      "id": "openneuro-malformed",
+      "repository": "OpenNeuro",
+      "has_readme": 1
+    }
+  },
+  "osf": {
+    "source_label": "OSF",
+    "ceiling": 0,
+    "positive": {
+      "id": "osf-positive",
+      "repository": "OSF",
+      "description": "A historical normalized OSF row may retain fields, but this fallback policy does not claim native source provenance from them.",
+      "access_right": "open"
+    },
+    "negative": {
+      "id": "osf-negative",
+      "repository": "OSF",
+      "access_right": "closed"
+    },
+    "missing": {
+      "id": "osf-missing",
+      "repository": "OSF"
+    },
+    "malformed": {
+      "id": "osf-malformed",
+      "repository": "OSF",
+      "views": -1
+    }
+  },
+  "sra": {
+    "source_label": "sra",
+    "ceiling": 0,
+    "positive": {
+      "id": "sra-positive",
+      "repository": "sra",
+      "description": "Native SRA details are not recoverable from these generic normalized fields, so every SHARE 2.0 signal remains unsupported.",
+      "access_right": "open"
+    },
+    "negative": {
+      "id": "sra-negative",
+      "repository": "sra",
+      "access_right": "controlled"
+    },
+    "missing": {
+      "id": "sra-missing",
+      "repository": "sra"
+    },
+    "malformed": {
+      "id": "sra-malformed",
+      "repository": "sra",
+      "download_count": "zero"
+    }
+  },
+  "zenodo": {
+    "source_label": "zenodo",
+    "ceiling": 24,
+    "positive": {
+      "id": "zenodo-positive",
+      "doi": null,
+      "repository": "zenodo",
+      "pub_date": null,
+      "title": null,
+      "keywords": null,
+      "description": "<p>This Zenodo record retains a substantive depositor-authored description with contextual detail, documented contents, and more than one hundred visible characters.</p>",
+      "access_right": "open",
+      "embargo_date": null,
+      "license_tag": "cc-by-4.0",
+      "funder_id": true,
+      "versioning_available": true,
+      "has_readme": true,
+      "data_dict": true,
+      "example_notebook": true,
+      "views": 1000000,
+      "download_count": 500000,
+      "citation_count": 9000
+    },
+    "negative": {
+      "id": "zenodo-negative",
+      "repository": "zenodo",
+      "description": "short",
+      "access_right": "restricted",
+      "license_tag": "cc-by-nc-4.0",
+      "funder_id": false,
+      "versioning_available": false
+    },
+    "missing": {
+      "id": "zenodo-missing",
+      "repository": "zenodo"
+    },
+    "malformed": {
+      "id": "zenodo-malformed",
+      "repository": "zenodo",
+      "unexpected_files": ["README.md"]
+    }
+  }
+}

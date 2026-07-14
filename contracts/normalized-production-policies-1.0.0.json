@@ -1,0 +1,362 @@
+{
+  "policy_contract": {
+    "name": "sharescore-normalized-production-policies",
+    "version": "1.0.0",
+    "rubric_version": "2.0.0-beta.1",
+    "pledge_version": "2.0.0-beta.1",
+    "pledge_mapping_receipt": {
+      "filename": "share-pledge-mapping-receipt-1.0.0.json",
+      "sha256": "5f5d759342b3b7d3b5a390aaabc3b714a84e077660961a558425b9f9dea246dc"
+    },
+    "source_audit_receipt": {
+      "filename": "normalized-production-source-audit-1.0.0.json",
+      "sha256": "f736cffe465f8f9a558b4cfde08ebee7b8bcc69c8617a446a7a547fa03452659"
+    },
+    "fixed_denominator": 25,
+    "points_per_signal": 4
+  },
+  "source_schema": {
+    "name": "sharescore-normalized-production-snapshot",
+    "version": "1.0.0",
+    "filename": "normalized-production-snapshot-1.0.0.json"
+  },
+  "source_assets": [
+    {
+      "name": "frozen-zenodo-founding-detectors",
+      "repository": "https://github.com/ShuhanCS/sharescore",
+      "revision": "298389d68f7df5a5535fec8a35861d13af9d118e",
+      "path": "validation/share2/share2val/measure/zenodo_founding.py",
+      "url": "https://github.com/ShuhanCS/sharescore/blob/298389d68f7df5a5535fec8a35861d13af9d118e/validation/share2/share2val/measure/zenodo_founding.py",
+      "sha256": "d55fee8df3eb7729364ca098831d8640dc790f587ff1528abd1935126b98c1e7",
+      "reused_rules": [
+        "description.substantive.v1",
+        "license.open-data.v1"
+      ]
+    }
+  ],
+  "global_policy": {
+    "default_signal_state": "unsupported",
+    "missing_supported_field_state": "source_missing",
+    "false_importer_default_state": "not_evaluable",
+    "unknown_explicit_value_state": "not_evaluable",
+    "outcome_fields_never_scored": [
+      "age",
+      "views",
+      "download_count",
+      "citation_count",
+      "influence",
+      "impulse"
+    ],
+    "legacy_score_fields_ignored": [
+      "stewardship_score",
+      "harmonization_score",
+      "access_score",
+      "engagement_score",
+      "non_reuse_score",
+      "reuse_score",
+      "share_score"
+    ],
+    "raw_file_evidence_retained": false,
+    "raw_relation_evidence_retained": false
+  },
+  "rules": {
+    "description.substantive.v1": {
+      "fields": [
+        "description"
+      ],
+      "positive": "HTML-stripped and whitespace-normalized description has at least 100 Unicode characters and is not a placeholder",
+      "negative": "an explicit description consists only of one or more case-insensitive n/a, na, none, unknown, or no description placeholder tokens, or has fewer than 100 normalized characters",
+      "missing": "source_missing"
+    },
+    "access.declared.v1": {
+      "fields": [
+        "access_right"
+      ],
+      "positive": "case-folded and whitespace-normalized value is open, public, embargoed, restricted, closed, or controlled; open access and open_access map to open, while public access and publicly available map to public",
+      "negative": null,
+      "missing": "source_missing"
+    },
+    "license.recognized.v1": {
+      "fields": [
+        "license_tag"
+      ],
+      "positive": "value resolves to the frozen recognized-license vocabulary",
+      "negative": null,
+      "missing": "source_missing"
+    },
+    "license.open-data.v1": {
+      "fields": [
+        "license_tag"
+      ],
+      "positive": "recognized license is in the frozen permissive-license set",
+      "negative": "recognized license is explicit but restrictive",
+      "missing": "source_missing"
+    },
+    "embargo.inactive.v1": {
+      "fields": [
+        "access_right",
+        "embargo_date"
+      ],
+      "positive": "normalized access state is open or public and embargo_date is explicitly null or blank",
+      "negative": "normalized access state is embargoed, restricted, closed, or controlled",
+      "not_evaluable": "access is open or public but embargo_date is non-empty and no evaluation date is part of this snapshot-bound adapter identity",
+      "missing": "source_missing"
+    },
+    "funding.present.v1": {
+      "fields": [
+        "funder_id"
+      ],
+      "positive": "boolean value is true",
+      "negative": null,
+      "false": "not_evaluable",
+      "missing": "source_missing"
+    },
+    "geo.subject-type.v1": {
+      "fields": [
+        "keywords"
+      ],
+      "positive": "the second value in the ordered GEO keyword projection case-insensitively starts with a recognized controlled profiling family",
+      "negative": "the explicit second GEO source-Type slot has no recognized profiling family",
+      "not_evaluable": "keywords are present but the ordered source-Type slot is absent",
+      "missing": "source_missing"
+    },
+    "geo.overall-design.v1": {
+      "fields": [
+        "description"
+      ],
+      "positive": "description contains an Overall Design section with at least 20 normalized characters",
+      "negative": "an explicit description lacks a substantive Overall Design section",
+      "missing": "source_missing"
+    },
+    "readme.present.v1": {
+      "fields": [
+        "has_readme"
+      ],
+      "positive": "OpenNeuro importer observed README presence",
+      "negative": null,
+      "false": "not_evaluable",
+      "missing": "source_missing"
+    },
+    "openneuro.version-doi.v1": {
+      "fields": [
+        "doi"
+      ],
+      "positive": "case-insensitive DOI matches 10.18112/openneuro.ds<digits>.v<major>.<minor>.<patch>, optionally followed by a query or fragment",
+      "negative": "explicit identifier is not a versioned OpenNeuro dataset DOI",
+      "missing": "source_missing"
+    }
+  },
+  "repositories": [
+    {
+      "id": "clinicaltrials",
+      "name": "ClinicalTrials.gov",
+      "source_url": "https://clinicaltrials.gov/api/v2/studies",
+      "pledge_mapping_sha256": "308e1e58b7b27f0a6d6ccc00cb69d74afc218243c8cf0a5e4542f20582d1053d",
+      "supported": {
+        "A1": "access.declared.v1",
+        "E3": "funding.present.v1"
+      },
+      "not_evaluable": [
+        "S1", "S2", "S4", "S5", "H1", "H5", "A2", "A3", "A4"
+      ],
+      "unsupported": [
+        "S3", "H2", "H3", "H4", "A5", "R1", "R2", "R3", "R4",
+        "R5", "E1", "E2", "E4", "E5"
+      ],
+      "support_ceiling": 8
+    },
+    {
+      "id": "dryad",
+      "name": "Dryad",
+      "source_url": "https://datadryad.org/api/v2/datasets",
+      "pledge_mapping_sha256": "1c5eb40e3a0e530f84fdfa9f3c6a71e28b3a7f0309b9bbfde0999237dd8a0c71",
+      "supported": {
+        "H5": "description.substantive.v1",
+        "A1": "access.declared.v1",
+        "A2": "license.recognized.v1",
+        "A3": "license.open-data.v1",
+        "A4": "embargo.inactive.v1",
+        "E3": "funding.present.v1"
+      },
+      "not_evaluable": [
+        "S1", "S2", "S4", "S5", "H1", "R1", "E4"
+      ],
+      "unsupported": [
+        "S3", "H2", "H3", "H4", "A5", "R2", "R3", "R4", "R5",
+        "E1", "E2", "E5"
+      ],
+      "support_ceiling": 24
+    },
+    {
+      "id": "edi",
+      "name": "Environmental Data Initiative",
+      "source_url": "https://pasta.lternet.edu/package/eml",
+      "pledge_mapping_sha256": "8f4572c580bcbb9c74016ff9b1f6179802635ff1d78b140ac4692c1e34611b0b",
+      "supported": {
+        "H5": "description.substantive.v1",
+        "A1": "access.declared.v1",
+        "A2": "license.recognized.v1",
+        "A3": "license.open-data.v1",
+        "A4": "embargo.inactive.v1"
+      },
+      "not_evaluable": [
+        "S1", "S2", "S4", "S5", "H1", "R1", "E3"
+      ],
+      "unsupported": [
+        "S3", "H2", "H3", "H4", "A5", "R2", "R3", "R4", "R5",
+        "E1", "E2", "E4", "E5"
+      ],
+      "support_ceiling": 20
+    },
+    {
+      "id": "figshare",
+      "name": "Figshare",
+      "source_url": "https://api.figshare.com/v2/articles",
+      "pledge_mapping_sha256": "36d88ff64ebd8ef280633901002e14e0171bf05e605ecebb3c8d6f3d5ba3a5cf",
+      "supported": {},
+      "not_evaluable": [],
+      "unsupported": [
+        "S1", "S2", "S3", "S4", "S5", "H1", "H2", "H3", "H4", "H5",
+        "A1", "A2", "A3", "A4", "A5", "R1", "R2", "R3", "R4", "R5",
+        "E1", "E2", "E3", "E4", "E5"
+      ],
+      "support_ceiling": 0,
+      "notes": "restored production contains 63 historical rows; native Figshare evidence provenance is not retained after flattening"
+    },
+    {
+      "id": "geo",
+      "name": "Gene Expression Omnibus",
+      "source_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi",
+      "pledge_mapping_sha256": "d786a95f7407736c069b68d6e3b618fb7754fb6822edf81f0783be08c3924aec",
+      "supported": {
+        "S4": "geo.subject-type.v1",
+        "H1": "geo.overall-design.v1",
+        "H5": "description.substantive.v1"
+      },
+      "not_evaluable": [
+        "S1", "S2", "S5", "A1", "A2", "A3", "A4"
+      ],
+      "unsupported": [
+        "S3", "H2", "H3", "H4", "A5", "R1", "R2", "R3", "R4",
+        "R5", "E1", "E2", "E3", "E4", "E5"
+      ],
+      "support_ceiling": 12,
+      "notes": "citation_count remains a reported outcome and never proves E1; false/default version flags do not prove E4 after flattening"
+    },
+    {
+      "id": "nasa",
+      "name": "NASA Open Data Portal",
+      "source_url": "https://data.nasa.gov/api/3/action/package_search",
+      "pledge_mapping_sha256": "ccc26f8ef60c5b2a0798968b266d6b3ce0abc7127fdf81e12fede41454dce063",
+      "supported": {
+        "H5": "description.substantive.v1",
+        "A1": "access.declared.v1",
+        "A2": "license.recognized.v1",
+        "A3": "license.open-data.v1",
+        "A4": "embargo.inactive.v1"
+      },
+      "not_evaluable": [
+        "S1", "S2", "S5", "H1"
+      ],
+      "unsupported": [
+        "S3", "S4", "H2", "H3", "H4", "A5", "R1", "R2", "R3",
+        "R4", "R5", "E1", "E2", "E3", "E4", "E5"
+      ],
+      "support_ceiling": 20
+    },
+    {
+      "id": "openaire",
+      "name": "OpenAIRE Research Graph",
+      "source_url": "https://api.openaire.eu/search/datasets",
+      "pledge_mapping_sha256": "6718437c297f67a23463ec7a5db45d9c30ed244ad8f7e144adc842c2f2171fe8",
+      "supported": {
+        "A1": "access.declared.v1",
+        "A2": "license.recognized.v1",
+        "A3": "license.open-data.v1",
+        "A4": "embargo.inactive.v1"
+      },
+      "not_evaluable": [
+        "S2"
+      ],
+      "unsupported": [
+        "S1", "S3", "S4", "S5", "H1", "H2", "H3", "H4", "H5",
+        "A5", "R1", "R2", "R3", "R4", "R5", "E1", "E2", "E3", "E4", "E5"
+      ],
+      "support_ceiling": 16
+    },
+    {
+      "id": "openneuro",
+      "name": "OpenNeuro",
+      "source_url": "https://openneuro.org/crn/graphql",
+      "pledge_mapping_sha256": "a5ed90ee60157be2c644d87b49aa747e805b4251225d066affa96849a6b9046b",
+      "supported": {
+        "A2": "license.recognized.v1",
+        "A3": "license.open-data.v1",
+        "R1": "readme.present.v1",
+        "E4": "openneuro.version-doi.v1"
+      },
+      "not_evaluable": [
+        "S2", "S4", "A1", "A4", "E3"
+      ],
+      "unsupported": [
+        "S1", "S3", "S5", "H1", "H2", "H3", "H4", "H5", "A5",
+        "R2", "R3", "R4", "R5", "E1", "E2", "E5"
+      ],
+      "support_ceiling": 16,
+      "notes": "has_readme=true is a source-specific positive receipt; E4 requires an explicit versioned OpenNeuro identifier; the flattened row retains no generic file manifest"
+    },
+    {
+      "id": "osf",
+      "name": "Open Science Framework",
+      "source_url": "https://api.osf.io/v2/",
+      "pledge_mapping_sha256": "399aa3117aa7800d9ad9bf757d035eee9c528cbd0617ee717e7b5d053c50322a",
+      "supported": {},
+      "not_evaluable": [],
+      "unsupported": [
+        "S1", "S2", "S3", "S4", "S5", "H1", "H2", "H3", "H4", "H5",
+        "A1", "A2", "A3", "A4", "A5", "R1", "R2", "R3", "R4", "R5",
+        "E1", "E2", "E3", "E4", "E5"
+      ],
+      "support_ceiling": 0,
+      "notes": "restored production contains one historical row; native OSF evidence provenance is not retained after flattening"
+    },
+    {
+      "id": "sra",
+      "name": "Sequence Read Archive",
+      "source_url": "https://console.cloud.google.com/bigquery?p=nih-sra-datastore&d=sra",
+      "pledge_mapping_sha256": "409564e691ec70cb189b8b1884fc996e76ba7560bff4e5fabd4c3a4c25ea9baf",
+      "supported": {},
+      "not_evaluable": [],
+      "unsupported": [
+        "S1", "S2", "S3", "S4", "S5", "H1", "H2", "H3", "H4", "H5",
+        "A1", "A2", "A3", "A4", "A5", "R1", "R2", "R3", "R4", "R5",
+        "E1", "E2", "E3", "E4", "E5"
+      ],
+      "support_ceiling": 0,
+      "notes": "native SRA evidence was not retained in the normalized production row"
+    },
+    {
+      "id": "zenodo",
+      "name": "Zenodo",
+      "source_url": "https://zenodo.org/api/records",
+      "pledge_mapping_sha256": "b37143845cf8fd52d68182e3b64a9a443d1d3f073409e18a238c09cb93e6bc92",
+      "supported": {
+        "H5": "description.substantive.v1",
+        "A1": "access.declared.v1",
+        "A2": "license.recognized.v1",
+        "A3": "license.open-data.v1",
+        "A4": "embargo.inactive.v1",
+        "E3": "funding.present.v1"
+      },
+      "not_evaluable": [
+        "S1", "S2", "S4", "S5", "H1"
+      ],
+      "unsupported": [
+        "S3", "H2", "H3", "H4", "A5", "R1", "R2", "R3", "R4",
+        "R5", "E1", "E2", "E4", "E5"
+      ],
+      "support_ceiling": 24,
+      "notes": "raw Zenodo files, typed relations, and an explicit version identifier are not retained; file, relation, and E4 signals remain unsupported"
+    }
+  ]
+}

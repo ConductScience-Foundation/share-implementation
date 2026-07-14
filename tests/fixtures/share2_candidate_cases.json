@@ -17,7 +17,10 @@
       "expected_counts": {
         "present": 25,
         "absent": 0,
-        "unsupported_or_not_evaluable": 0
+        "unsupported": 0,
+        "not_evaluable": 0,
+        "source_missing": 0,
+        "failed": 0
       }
     },
     {
@@ -28,18 +31,24 @@
       "expected_counts": {
         "present": 0,
         "absent": 25,
-        "unsupported_or_not_evaluable": 0
+        "unsupported": 0,
+        "not_evaluable": 0,
+        "source_missing": 0,
+        "failed": 0
       }
     },
     {
-      "name": "all_unsupported_or_not_evaluable",
+      "name": "all_not_evaluable",
       "default": null,
       "overrides": {},
       "expected_score": 0.0,
       "expected_counts": {
         "present": 0,
         "absent": 0,
-        "unsupported_or_not_evaluable": 25
+        "unsupported": 0,
+        "not_evaluable": 25,
+        "source_missing": 0,
+        "failed": 0
       }
     },
     {
@@ -56,7 +65,10 @@
       "expected_counts": {
         "present": 4,
         "absent": 1,
-        "unsupported_or_not_evaluable": 20
+        "unsupported": 0,
+        "not_evaluable": 20,
+        "source_missing": 0,
+        "failed": 0
       }
     }
   ]
