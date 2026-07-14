@@ -1,0 +1,218 @@
+{
+  "manifest_version": "1.0.0",
+  "contract": {
+    "name": "SHARE",
+    "version": "2.0.0-beta.1",
+    "status": "validated_candidate",
+    "adopted": false,
+    "live": false,
+    "score_range": [0, 100],
+    "denominator": 25,
+    "points_per_signal": 4,
+    "unsupported_signal_scores": 0,
+    "non_evaluable_signal_scores": 0,
+    "buckets": [
+      {
+        "id": "S",
+        "name": "Stewardship",
+        "signals": [
+          {
+            "id": "S1",
+            "name": "Geographic Context",
+            "decision": "Geographic or spatial coverage is documented."
+          },
+          {
+            "id": "S2",
+            "name": "Temporal Context",
+            "decision": "Collection dates, time ranges, or temporal coverage are documented."
+          },
+          {
+            "id": "S3",
+            "name": "Contributor Roles",
+            "decision": "Contributor roles beyond creator names are documented."
+          },
+          {
+            "id": "S4",
+            "name": "Subject Classification",
+            "decision": "A controlled-vocabulary subject classification is present."
+          },
+          {
+            "id": "S5",
+            "name": "Ethical Transparency",
+            "decision": "Ethics, consent, or data-sensitivity information is documented when applicable."
+          }
+        ]
+      },
+      {
+        "id": "H",
+        "name": "Harmonization",
+        "signals": [
+          {
+            "id": "H1",
+            "name": "Methods Documentation",
+            "decision": "Methods, protocols, or procedures used to generate the data are documented."
+          },
+          {
+            "id": "H2",
+            "name": "Contributor PID",
+            "decision": "At least one contributor has a persistent person identifier."
+          },
+          {
+            "id": "H3",
+            "name": "Organization PID",
+            "decision": "At least one affiliated organization has a persistent organization identifier."
+          },
+          {
+            "id": "H4",
+            "name": "Bibliographic References",
+            "decision": "Structured bibliographic references or method links are present."
+          },
+          {
+            "id": "H5",
+            "name": "Description Quality",
+            "decision": "A substantive dataset description is present."
+          }
+        ]
+      },
+      {
+        "id": "A",
+        "name": "Access",
+        "signals": [
+          {
+            "id": "A1",
+            "name": "Open Access Status",
+            "decision": "The record declares whether data access is open, embargoed, restricted, or closed."
+          },
+          {
+            "id": "A2",
+            "name": "License Clarity",
+            "decision": "A machine-readable data license is declared."
+          },
+          {
+            "id": "A3",
+            "name": "License Permissiveness",
+            "decision": "The declared license permits reuse under an open-data license."
+          },
+          {
+            "id": "A4",
+            "name": "No Embargo",
+            "decision": "The data are available without an active embargo."
+          },
+          {
+            "id": "A5",
+            "name": "Format Openness",
+            "decision": "The depositor supplied data in an open, reusable format."
+          }
+        ]
+      },
+      {
+        "id": "R",
+        "name": "Reusability",
+        "signals": [
+          {
+            "id": "R1",
+            "name": "Documentation Artifact",
+            "source_detector": "Rc1",
+            "decision": "At least one depositor-visible filename matches README, codebook, data dictionary, user guide, or documentation naming rules."
+          },
+          {
+            "id": "R2",
+            "name": "Analysis Code Shipped",
+            "source_detector": "Rc3",
+            "decision": "At least one depositor-visible file has a recognized source-code or executable-notebook extension."
+          },
+          {
+            "id": "R3",
+            "name": "Package Manifest",
+            "source_detector": "Rc4",
+            "decision": "At least one depositor-authored package inventory is present; repository-computed checksums do not count."
+          },
+          {
+            "id": "R4",
+            "name": "Transparent Packaging",
+            "source_detector": "Rc7",
+            "decision": "At least one depositor-visible file is not an opaque container after stripping pure compression."
+          },
+          {
+            "id": "R5",
+            "name": "Meaningful Filenames",
+            "source_detector": "Rc8",
+            "decision": "At least one depositor-visible file has a non-generic basename of at least four characters."
+          }
+        ]
+      },
+      {
+        "id": "E",
+        "name": "Engagement",
+        "signals": [
+          {
+            "id": "E1",
+            "name": "Related Publication",
+            "decision": "A related article, preprint, or publication is linked."
+          },
+          {
+            "id": "E2",
+            "name": "Related Data",
+            "decision": "Related datasets, software, or code are linked."
+          },
+          {
+            "id": "E3",
+            "name": "Funding Information",
+            "decision": "Funding or grant information is documented."
+          },
+          {
+            "id": "E4",
+            "name": "Version Tracking",
+            "decision": "A version identifier or version-history relationship is present."
+          },
+          {
+            "id": "E5",
+            "name": "Community Standard Compliance",
+            "decision": "Compliance with a relevant domain or community standard is documented."
+          }
+        ]
+      }
+    ],
+    "reported_unscored": [
+      "views",
+      "downloads",
+      "citations",
+      "derivatives",
+      "mentions"
+    ]
+  },
+  "fingerprints": {
+    "evaluation_signal_id_sha256": "2d71498895ccafbca8bcb80122f165222f9b7baa4809a41cf0903d099a29e012",
+    "semantic_contract_sha256": "f0560741d2014d541a6a5f322985613e92b5c997d4128145f64c7b915e9438a8"
+  },
+  "versions": {
+    "rubric": "2.0.0-beta.1",
+    "prose_specification": "2.0.3",
+    "validation_suite": "2.8.0"
+  },
+  "source": {
+    "repository": "https://github.com/ShuhanCS/sharescore",
+    "branch": "https://github.com/ShuhanCS/sharescore/tree/codex/share2-founding-validation",
+    "candidate_head": "f72f781610a340f0e8c8ef0b1002e25b96554a72",
+    "evaluation_instrument_receipt": "4f3111552c1082b67e8efe50ea219b20f1638169",
+    "portability_receipt": "bc4246ddf25121bdb2582a268546573986f2a6f4",
+    "full_cohort_result_receipt": "0a45f6b442c01f978fe52a3bf30236416001d8a5",
+    "secondary_proof_receipt": "e402d01773f24c56374fcfa0735881e462df39e1"
+  },
+  "evidence": {
+    "portability": {
+      "status": "PASS",
+      "scope": "Outcome-blind file-manifest implementation audit across Zenodo, Dryad, Figshare, and Harvard Dataverse."
+    },
+    "full_cohort_association": {
+      "status": "PASS",
+      "scope": "Retrospective Zenodo association; not causal and not cross-repository predictive validation.",
+      "odds_ratio_per_10_points": 2.357,
+      "confidence_interval_95": [1.419, 3.915]
+    },
+    "adoption_evaluation": {
+      "status": "NOT_RUN",
+      "adopted": false
+    }
+  }
+}

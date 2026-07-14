@@ -1,8 +1,9 @@
 """
-SHARE Score v2 Validation Script
-=================================
-Recomputes key validation statistics using the NEW v2 scoring methodology
-on the Zenodo 2016 cohort. Produces:
+SHARE Legacy Methodology Prototype Validation Script
+=====================================================
+Recomputes historical validation statistics for the inline-mapping prototype
+on the Zenodo 2016 cohort. This is not the SHARE 2.0 beta candidate contract.
+Produces:
 
   1. Reuse prediction (logistic regression): OR, AUC, Cohen's d
   2. Citation correlation: Pearson r with log(citations+1)
@@ -11,7 +12,7 @@ on the Zenodo 2016 cohort. Produces:
   5. Cross-repo validation: known-groups validity check
 
 Usage:
-  py -3.14 scripts/validate_v2.py
+  python validation/validate_v2.py
 
 Output:
   data/validation_v2.json
@@ -552,7 +553,7 @@ def analysis_3_per_signal_citation_boost(records):
 
 def analysis_4_model_comparison(records):
     """Model comparison for predicting reuse (citation_count > 0):
-      - Model A: Full 5-bucket SHARE v2 score (AUC)
+      - Model A: Full 5-bucket legacy prototype score (AUC)
       - Model B: Simple field count (AUC)
       - Model C: SHAE-only score (no R signals) (AUC)
     """
@@ -599,7 +600,7 @@ def analysis_4_model_comparison(records):
     lr_c.fit(X_c, y)
     auc_c = roc_auc_score(y, lr_c.predict_proba(X_c)[:, 1])
 
-    print(f"\n  Model A (Full SHARE v2, 21 signals):     AUC = {auc_a:.4f}")
+    print(f"\n  Model A (Legacy prototype, 21 signals): AUC = {auc_a:.4f}")
     print(f"  Model B (Simple field count):             AUC = {auc_b:.4f}")
     print(f"  Model C (SHAE-only, 18 deposit signals):  AUC = {auc_c:.4f}")
     print(f"\n  Delta A-B: {auc_a - auc_b:+.4f}")
@@ -746,7 +747,7 @@ def analysis_5_cross_repo_validation():
 
 def main():
     print("=" * 70)
-    print("  SHARE Score v2 — Validation Script")
+    print("  SHARE legacy methodology prototype — Validation Script")
     print("  Zenodo 2016 Cohort Analysis")
     print("=" * 70)
 
@@ -758,7 +759,7 @@ def main():
     # Quick descriptive stats
     full_scores = [score_record_full(r) for r in records_2016]
     shae_scores = [score_record_shae(r) for r in records_2016]
-    print(f"  Full SHARE v2:  mean={np.mean(full_scores):.2f}, median={np.median(full_scores):.2f}, sd={np.std(full_scores):.2f}")
+    print(f"  Legacy full score: mean={np.mean(full_scores):.2f}, median={np.median(full_scores):.2f}, sd={np.std(full_scores):.2f}")
     print(f"  SHAE (no R):    mean={np.mean(shae_scores):.2f}, median={np.median(shae_scores):.2f}, sd={np.std(shae_scores):.2f}")
     print(f"  Signals: {len(ZENODO_PLEDGE)} total ({len(SHAE_SIGNALS)} SHAE + {len(R_SIGNALS)} R)")
 
@@ -783,7 +784,7 @@ def main():
     results['metadata'] = {
         'cohort': 'Zenodo 2016',
         'n_records': len(records_2016),
-        'scoring_version': 'v2 (pledge-based, binary signals)',
+        'scoring_version': 'legacy methodology prototype (historically labeled v2)',
         'zenodo_pledge_signals': len(ZENODO_PLEDGE),
         'shae_signals': len(SHAE_SIGNALS),
         'r_signals': len(R_SIGNALS),

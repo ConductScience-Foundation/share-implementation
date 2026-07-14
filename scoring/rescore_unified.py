@@ -1,16 +1,21 @@
 """
-SHARE Score Unified Scoring Engine — Methodology v2
-====================================================
+SHARE Score Unified Scoring Engine — Legacy Methodology Prototype
+==================================================================
 Implements: SHARE = (signals present / 25) × 100
 
 All signals are binary (present/absent). Equal weight per signal.
 Fixed denominator of 25 (universal signal count) ensures cross-repository comparability.
 
+This historical inline-mapping engine is retained for reproducibility. It is
+not the SHARE 2.0 beta candidate contract. Candidate aggregation is opt-in via
+``scoring/share2_candidate.py`` and requires caller-supplied tri-state signal
+decisions; this module does not provide candidate repository adapters.
+
 Usage:
-  py -3.14 scripts/rescore_unified.py                 # All repos
-  py -3.14 scripts/rescore_unified.py zenodo           # Zenodo only
-  py -3.14 scripts/rescore_unified.py zenodo dryad     # Multiple repos
-  py -3.14 scripts/rescore_unified.py --fillrates      # Fill rates only (fast)
+  python scoring/rescore_unified.py                 # All repos
+  python scoring/rescore_unified.py zenodo          # Zenodo only
+  python scoring/rescore_unified.py zenodo dryad    # Multiple repos
+  python scoring/rescore_unified.py --fillrates     # Fill rates only (fast)
 
 Repositories: zenodo, dryad, openaire, openneuro, sra, ctgov, geo
 """
@@ -29,7 +34,7 @@ DATA_DIR = os.environ.get('SHARE_DATA_DIR',
 OUTPUT_DIR = os.environ.get('SHARE_OUTPUT_DIR', DATA_DIR)
 
 # ============================================================================
-# PLEDGE DEFINITIONS — from METHODOLOGY_v2.html Section 4
+# LEGACY INLINE MAPPINGS — historical methodology prototype
 # Each signal: (name, column_or_key, condition_fn, bucket)
 # condition_fn takes a record dict and returns bool
 # ============================================================================
@@ -641,7 +646,7 @@ def analyze_repo(repo_name, records, pledge, special_fn=None):
 
     # Print report
     print(f"\n{'='*60}")
-    print(f"  {repo_name.upper()} — SHARE Score v2")
+    print(f"  {repo_name.upper()} — SHARE legacy methodology prototype")
     print(f"{'='*60}")
     print(f"  Records: {len(records):,}")
     print(f"  Signals available: {len(pledge)} ({sum(1 for _,_,_,b in pledge if b!='R')} SHAE + {sum(1 for _,_,_,b in pledge if b=='R')} R)")
@@ -744,7 +749,7 @@ def main():
 
     # Summary table
     print(f"\n{'='*70}")
-    print(f"  SUMMARY — SHARE Score v2 Methodology")
+    print(f"  SUMMARY — SHARE legacy methodology prototype")
     print(f"{'='*70}")
     print(f"  {'Repository':<22} {'Records':>12} {'Signals':>8} {'Mean':>8} {'±SD':>8} {'Median':>8}")
     print(f"  {'-'*66}")
@@ -763,6 +768,7 @@ def main():
         print(f"  {'TOTAL':<22} {total_n:>12,} {'':>8} {weighted_avg:>8.1f}")
 
     # Save output JSON
+    # Preserve the historical filename for downstream reproducibility.
     output_path = os.path.join(OUTPUT_DIR, 'unified_scores_v2.json')
     with open(output_path, 'w') as f:
         json.dump(all_stats, f, indent=2, default=str)

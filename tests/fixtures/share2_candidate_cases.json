@@ -1,0 +1,63 @@
+{
+  "rubric_version": "2.0.0-beta.1",
+  "evaluation_signal_id_sha256": "2d71498895ccafbca8bcb80122f165222f9b7baa4809a41cf0903d099a29e012",
+  "signal_ids": [
+    "S1", "S2", "S3", "S4", "S5",
+    "H1", "H2", "H3", "H4", "H5",
+    "A1", "A2", "A3", "A4", "A5",
+    "R1", "R2", "R3", "R4", "R5",
+    "E1", "E2", "E3", "E4", "E5"
+  ],
+  "cases": [
+    {
+      "name": "all_present",
+      "default": true,
+      "overrides": {},
+      "expected_score": 100.0,
+      "expected_counts": {
+        "present": 25,
+        "absent": 0,
+        "unsupported_or_not_evaluable": 0
+      }
+    },
+    {
+      "name": "all_absent",
+      "default": false,
+      "overrides": {},
+      "expected_score": 0.0,
+      "expected_counts": {
+        "present": 0,
+        "absent": 25,
+        "unsupported_or_not_evaluable": 0
+      }
+    },
+    {
+      "name": "all_unsupported_or_not_evaluable",
+      "default": null,
+      "overrides": {},
+      "expected_score": 0.0,
+      "expected_counts": {
+        "present": 0,
+        "absent": 0,
+        "unsupported_or_not_evaluable": 25
+      }
+    },
+    {
+      "name": "mixed_tri_state",
+      "default": null,
+      "overrides": {
+        "S1": true,
+        "H2": true,
+        "A1": false,
+        "R1": true,
+        "E5": true
+      },
+      "expected_score": 16.0,
+      "expected_counts": {
+        "present": 4,
+        "absent": 1,
+        "unsupported_or_not_evaluable": 20
+      }
+    }
+  ]
+}
