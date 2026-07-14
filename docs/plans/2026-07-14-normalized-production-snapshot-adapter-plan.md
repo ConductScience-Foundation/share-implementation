@@ -1,7 +1,7 @@
 # Normalized production snapshot adapter plan
 
-**Status:** implemented and verified; production execution pending  
-**Release:** `share-implementation` 0.3.0  
+**Status:** implemented and verified; production execution pending
+**Release:** `share-implementation` 0.3.0
 **Audience:** SHARE maintainers and production data operators
 
 ## Outcome
