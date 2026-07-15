@@ -2,6 +2,34 @@
 
 All notable changes to `share-implementation` are documented here.
 
+## [0.4.0] - 2026-07-15
+
+### Added
+
+- Added a pinned OpenAIRE open-mapping registry with exactly 34 audited
+  normalized license strings, their scheme labels, canonical IDs,
+  permissive/restrictive classifications, and observed record counts.
+- Added the audited exact `embargo` to `embargoed` access alias.
+- Added public-path fixtures for every approved alias, near-miss fixtures for
+  every registry scheme, and explicit governance/rights exclusion fixtures.
+
+### Changed
+
+- Advanced the normalized production adapter identity from `1.0.0` to
+  `1.1.0`; its new semantic SHA-256 is
+  `f9f2e23b6f98f5b782421756002fa3ecb8f3d9e3c7b2a40357d8ba4226f07604`.
+- Scoped the new registry to OpenAIRE so the other ten repository adapter
+  semantics remain unchanged and their existing score runs can be reused.
+- Pinned every JSON contract to LF in Git so byte-level contract checks are
+  reproducible on Windows and Linux.
+
+### Not included
+
+- PDM, RightsStatements.org In Copyright, HAL copyright, public-domain-mark,
+  and other governance-decision values remain not evaluable.
+- No production records or immutable score releases are changed by this
+  component release.
+
 ## [0.3.0] - 2026-07-14
 
 ### Added

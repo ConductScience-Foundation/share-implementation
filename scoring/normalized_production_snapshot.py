@@ -75,6 +75,14 @@ POLICY_NAME = "sharescore-normalized-production-policies"
 POLICY_VERSION = "1.0.0"
 POLICY_SHA256 = "6c9f5ceb5c02bbf71b91ac888f902369265beaa420b014f06e4270ac9eaba2fa"
 
+OPEN_MAPPING_REGISTRY_FILENAME = "openaire-open-mapping-registry-1.0.0.json"
+OPEN_MAPPING_REGISTRY_PATH = PROJECT_ROOT / "contracts" / OPEN_MAPPING_REGISTRY_FILENAME
+OPEN_MAPPING_REGISTRY_NAME = "sharescore-openaire-open-mapping-registry"
+OPEN_MAPPING_REGISTRY_VERSION = "1.0.0"
+OPEN_MAPPING_REGISTRY_SHA256 = (
+    "e3eaae114b03d5235734c2b30facc4ca417949b5f1dce59f8b7d4a36e79da348"
+)
+
 PLEDGE_MAPPING_RECEIPT_FILENAME = "share-pledge-mapping-receipt-1.0.0.json"
 PLEDGE_MAPPING_RECEIPT_PATH = (
     PROJECT_ROOT / "contracts" / PLEDGE_MAPPING_RECEIPT_FILENAME
@@ -87,7 +95,7 @@ PLEDGE_MAPPING_RECEIPT_SHA256 = (
 PLEDGE_VERSION = "2.0.0-beta.1"
 
 ADAPTER_NAME = "normalized-production-snapshot"
-ADAPTER_VERSION = "1.0.0"
+ADAPTER_VERSION = "1.1.0"
 RECORD_SCORES_FORMAT = "record-scores-csv-v1"
 ALL_SIGNAL_MASK = (1 << 25) - 1
 STATUS_CODES = {
@@ -205,6 +213,8 @@ _ACCESS_STATES = {
     "controlled",
 }
 
+_OPEN_MAPPING_SCOPE_REPOSITORY = "openaire"
+
 _GEO_CONTROLLED_SUBJECTS = (
     "expression profiling",
     "genome binding/occupancy profiling",
@@ -264,6 +274,155 @@ def _load_pinned_json(
         ) from exc
     _require_contract(isinstance(document, dict), f"{label} must be an object")
     return document
+
+
+def _normalize_exact_mapping_source(value: str) -> str:
+    """Normalize only case and whitespace before an exact registry lookup."""
+
+    return _WS.sub(" ", value.strip().casefold())
+
+
+@lru_cache(maxsize=1)
+def load_open_mapping_registry() -> dict[str, Any]:
+    """Load and verify the audited OpenAIRE exact-mapping registry."""
+
+    registry = _load_pinned_json(
+        OPEN_MAPPING_REGISTRY_PATH,
+        OPEN_MAPPING_REGISTRY_SHA256,
+        "OpenAIRE open-mapping registry",
+    )
+    contract = registry.get("registry_contract")
+    _require_contract(
+        contract
+        == {
+            "name": OPEN_MAPPING_REGISTRY_NAME,
+            "version": OPEN_MAPPING_REGISTRY_VERSION,
+            "source_snapshot_ref": "azure-restored-records-2026-07-14",
+            "audit_date": "2026-07-15",
+            "match_mode": "normalized-exact-only",
+            "normalization": {
+                "case": "unicode-casefold",
+                "whitespace": "strip-and-collapse",
+                "punctuation": "preserved",
+                "url_query_and_fragment": "preserved",
+            },
+            "approved_access_alias_count": 1,
+            "approved_license_alias_count": 34,
+            "approved_license_observed_records": 740_112,
+            "preexisting_legacy_match_records": 57,
+            "newly_recognized_license_records": 740_055,
+            "projected_not_evaluable_records_rescued": 740_940,
+            "governance_values_are_mappings": False,
+        },
+        "OpenAIRE open-mapping registry identity moved",
+    )
+
+    access_aliases = registry.get("access_aliases")
+    license_aliases = registry.get("license_aliases")
+    excluded_values = registry.get("excluded_license_values")
+    _require_contract(
+        isinstance(access_aliases, list) and len(access_aliases) == 1,
+        "OpenAIRE access alias count moved",
+    )
+    _require_contract(
+        isinstance(license_aliases, list) and len(license_aliases) == 34,
+        "OpenAIRE license alias count moved",
+    )
+    _require_contract(
+        isinstance(excluded_values, list) and len(excluded_values) == 11,
+        "OpenAIRE excluded-value count moved",
+    )
+
+    access_sources = [item.get("source") for item in access_aliases]
+    license_sources = [item.get("source") for item in license_aliases]
+    excluded_sources = [item.get("source") for item in excluded_values]
+    _require_contract(
+        access_aliases[0]
+        == {
+            "source": "embargo",
+            "canonical_id": "embargoed",
+            "observed_records": 1_855,
+            "current_not_evaluable_records_rescued": 885,
+        },
+        "OpenAIRE access alias moved",
+    )
+    _require_contract(
+        all(
+            isinstance(item, dict)
+            and set(item)
+            == {
+                "scheme",
+                "source",
+                "canonical_id",
+                "classification",
+                "observed_records",
+            }
+            and isinstance(item["scheme"], str)
+            and item["scheme"]
+            and isinstance(item["source"], str)
+            and _normalize_exact_mapping_source(item["source"]) == item["source"]
+            and isinstance(item["canonical_id"], str)
+            and re.fullmatch(r"[a-z0-9]+(?:[.-][a-z0-9]+)*", item["canonical_id"])
+            is not None
+            and item["classification"] in {"permissive", "restrictive"}
+            and isinstance(item["observed_records"], int)
+            and not isinstance(item["observed_records"], bool)
+            and item["observed_records"] > 0
+            for item in license_aliases
+        ),
+        "OpenAIRE license aliases are malformed",
+    )
+    _require_contract(
+        sum(item["observed_records"] for item in license_aliases) == 740_112,
+        "OpenAIRE license alias record count moved",
+    )
+    _require_contract(
+        all(
+            isinstance(item, dict)
+            and set(item) == {"source", "reason"}
+            and isinstance(item["source"], str)
+            and _normalize_exact_mapping_source(item["source"]) == item["source"]
+            and isinstance(item["reason"], str)
+            and item["reason"]
+            for item in excluded_values
+        ),
+        "OpenAIRE excluded values are malformed",
+    )
+    _require_contract(
+        len(set(access_sources)) == len(access_sources)
+        and len(set(license_sources)) == len(license_sources)
+        and len(set(excluded_sources)) == len(excluded_sources),
+        "OpenAIRE mapping registry contains duplicate source values",
+    )
+    _require_contract(
+        not (set(license_sources) & set(excluded_sources)),
+        "OpenAIRE approved and excluded license values overlap",
+    )
+    return registry
+
+
+@lru_cache(maxsize=1)
+def _open_mapping_access_aliases() -> dict[str, str]:
+    return {
+        item["source"]: item["canonical_id"]
+        for item in load_open_mapping_registry()["access_aliases"]
+    }
+
+
+@lru_cache(maxsize=1)
+def _open_mapping_license_aliases() -> dict[str, tuple[str, str]]:
+    return {
+        item["source"]: (item["canonical_id"], item["classification"])
+        for item in load_open_mapping_registry()["license_aliases"]
+    }
+
+
+@lru_cache(maxsize=1)
+def _open_mapping_excluded_license_values() -> frozenset[str]:
+    return frozenset(
+        item["source"]
+        for item in load_open_mapping_registry()["excluded_license_values"]
+    )
 
 
 @lru_cache(maxsize=1)
@@ -504,6 +663,7 @@ def adapter_identity() -> dict[str, Any]:
 
     policy = load_policy_manifest()
     load_source_schema()
+    load_open_mapping_registry()
     identity = {
         "name": ADAPTER_NAME,
         "version": ADAPTER_VERSION,
@@ -516,6 +676,13 @@ def adapter_identity() -> dict[str, Any]:
             "name": POLICY_NAME,
             "version": POLICY_VERSION,
             "sha256": POLICY_SHA256,
+        },
+        "open_mapping_registry": {
+            "name": OPEN_MAPPING_REGISTRY_NAME,
+            "version": OPEN_MAPPING_REGISTRY_VERSION,
+            "sha256": OPEN_MAPPING_REGISTRY_SHA256,
+            "scope_repository": _OPEN_MAPPING_SCOPE_REPOSITORY,
+            "match_mode": "normalized-exact-only",
         },
         "source_audit": {
             "name": SOURCE_AUDIT_NAME,
@@ -751,8 +918,11 @@ def _description_substantive(
     )
 
 
-def _normalize_access(value: str) -> Optional[str]:
+def _normalize_access(value: str, repository_id: Optional[str] = None) -> Optional[str]:
     normalized = _WS.sub(" ", value.strip().lower())
+    if repository_id == _OPEN_MAPPING_SCOPE_REPOSITORY:
+        exact_source = _normalize_exact_mapping_source(value)
+        normalized = _open_mapping_access_aliases().get(exact_source, normalized)
     normalized = _ACCESS_ALIASES.get(normalized, normalized)
     return normalized if normalized in _ACCESS_STATES else None
 
@@ -760,11 +930,11 @@ def _normalize_access(value: str) -> Optional[str]:
 def _access_declared(
     record: Mapping[str, Any], repository_id: str, signal_id: str
 ) -> dict[str, Any]:
-    del repository_id, signal_id
+    del signal_id
     field = "access_right"
     if _missing(record, field):
         return _source_missing(field, "access.declared.v1")
-    access = _normalize_access(record[field])
+    access = _normalize_access(record[field], repository_id)
     if access is None:
         return _decision(
             "not_evaluable",
@@ -778,32 +948,55 @@ def _access_declared(
     )
 
 
-def _normalize_license(value: str) -> Optional[str]:
+def _resolve_license(
+    value: str, repository_id: Optional[str] = None
+) -> Optional[tuple[str, str]]:
+    exact_source = _normalize_exact_mapping_source(value)
+    if repository_id == _OPEN_MAPPING_SCOPE_REPOSITORY:
+        if exact_source in _open_mapping_excluded_license_values():
+            return None
+        exact_mapping = _open_mapping_license_aliases().get(exact_source)
+        if exact_mapping is not None:
+            return exact_mapping
+
     normalized = _WS.sub(" ", value.strip().lower()).rstrip("/")
     match = _CREATIVE_COMMONS_URL.search(normalized)
     if match:
         family, version = match.groups()
         if family is None:
-            return "cc-zero"
-        return f"cc-{family}-{version}"
+            return "cc-zero", "permissive"
+        license_id = f"cc-{family}-{version}"
+        classification = (
+            "permissive" if license_id in _PERMISSIVE_LICENSES else "restrictive"
+        )
+        return license_id, classification
     normalized = normalized.replace("_", " ")
     if normalized in _LICENSE_ALIASES:
         normalized = _LICENSE_ALIASES[normalized]
     else:
         normalized = normalized.replace(" ", "-")
-    if normalized in _PERMISSIVE_LICENSES | _RESTRICTIVE_LICENSES:
-        return normalized
+    if normalized in _PERMISSIVE_LICENSES:
+        return normalized, "permissive"
+    if normalized in _RESTRICTIVE_LICENSES:
+        return normalized, "restrictive"
     return None
+
+
+def _normalize_license(
+    value: str, repository_id: Optional[str] = None
+) -> Optional[str]:
+    resolution = _resolve_license(value, repository_id)
+    return resolution[0] if resolution is not None else None
 
 
 def _license_declared(
     record: Mapping[str, Any], repository_id: str, signal_id: str
 ) -> dict[str, Any]:
-    del repository_id, signal_id
+    del signal_id
     field = "license_tag"
     if _missing(record, field):
         return _source_missing(field, "license.recognized.v1")
-    license_id = _normalize_license(record[field])
+    license_id = _normalize_license(record[field], repository_id)
     if license_id is None:
         return _decision(
             "not_evaluable",
@@ -820,19 +1013,20 @@ def _license_declared(
 def _license_permissive(
     record: Mapping[str, Any], repository_id: str, signal_id: str
 ) -> dict[str, Any]:
-    del repository_id, signal_id
+    del signal_id
     field = "license_tag"
     if _missing(record, field):
         return _source_missing(field, "license.open-data.v1")
-    license_id = _normalize_license(record[field])
-    if license_id is None:
+    resolution = _resolve_license(record[field], repository_id)
+    if resolution is None:
         return _decision(
             "not_evaluable",
             locator=field,
             note="license.open-data.v1: unknown license cannot be classified",
             kind="detector",
         )
-    state = "present" if license_id in _PERMISSIVE_LICENSES else "absent"
+    license_id, classification = resolution
+    state = "present" if classification == "permissive" else "absent"
     return _decision(
         state,
         locator=field,
@@ -844,11 +1038,11 @@ def _license_permissive(
 def _embargo_inactive(
     record: Mapping[str, Any], repository_id: str, signal_id: str
 ) -> dict[str, Any]:
-    del repository_id, signal_id
+    del signal_id
     field = "access_right"
     if _missing(record, field):
         return _source_missing(field, "embargo.inactive.v1")
-    access = _normalize_access(record[field])
+    access = _normalize_access(record[field], repository_id)
     if access is None:
         return _decision(
             "not_evaluable",
@@ -1321,6 +1515,8 @@ def canonical_json_line(value: Mapping[str, Any]) -> bytes:
 __all__: Sequence[str] = (
     "ADAPTER_NAME",
     "ADAPTER_VERSION",
+    "OPEN_MAPPING_REGISTRY_PATH",
+    "OPEN_MAPPING_REGISTRY_SHA256",
     "POLICY_SHA256",
     "PLEDGE_MAPPING_RECEIPT_SHA256",
     "PLEDGE_VERSION",
@@ -1338,6 +1534,7 @@ __all__: Sequence[str] = (
     "canonical_json_line",
     "compact_score_row",
     "load_policy_manifest",
+    "load_open_mapping_registry",
     "load_source_audit",
     "load_pledge_mapping_receipt",
     "load_source_schema",

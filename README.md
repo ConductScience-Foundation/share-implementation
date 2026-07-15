@@ -2,7 +2,7 @@
 
 Reference scoring code and reproducibility artifacts for the SHARE framework.
 
-- Component version: `0.3.0`
+- Component version: `0.4.0`
 - Result contract: `1.0.0`
 - Candidate rubric: `2.0.0-beta.1`
 - Candidate status: validated candidate, not adopted, not live
@@ -186,7 +186,7 @@ Upstream source branch: https://github.com/ShuhanCS/sharescore/tree/codex/share2
 
 ## Normalized production adapter
 
-Component `0.3.0` includes a deterministic adapter for a restored PostgreSQL
+Component `0.4.0` includes a deterministic adapter for a restored PostgreSQL
 `records` export. Its source and policy identities are pinned:
 
 | Contract | Version | SHA-256 |
@@ -195,8 +195,9 @@ Component `0.3.0` includes a deterministic adapter for a restored PostgreSQL
 | Source transport/numeric audit | `1.0.0` | `f736cffe465f8f9a558b4cfde08ebee7b8bcc69c8617a446a7a547fa03452659` |
 | Repository policies | `1.0.0` | `6c9f5ceb5c02bbf71b91ac888f902369265beaa420b014f06e4270ac9eaba2fa` |
 | Pledge mapping receipt | `1.0.0` | `5f5d759342b3b7d3b5a390aaabc3b714a84e077660961a558425b9f9dea246dc` |
-| Deterministic adapter identity | `1.0.0` | `171f4dda4ff6127d4617cadb253833d39019a1b3868072a8449be23da50d8d85` |
-| Deterministic scorer identity | `0.3.0` | `cf187a59239fe974a69b4f30aeaf1d3ce82f0ac1746a68a691dad51921a17b62` |
+| OpenAIRE exact open-mapping registry | `1.0.0` | `e3eaae114b03d5235734c2b30facc4ca417949b5f1dce59f8b7d4a36e79da348` |
+| Deterministic adapter identity | `1.1.0` | `f9f2e23b6f98f5b782421756002fa3ecb8f3d9e3c7b2a40357d8ba4226f07604` |
+| Deterministic scorer identity | `0.4.0` | `5515cfcb5d3447c0a6e7198c03ab16e056908265c0139496466e69895a90add4` |
 
 The source row must retain `records.id` and `records.repository`. Database `id`
 is used verbatim as both backend `record_id` and `source_record_key`; DOI,
@@ -228,6 +229,17 @@ descriptions fail; access uses the frozen six-state vocabulary; A4 requires an
 open/public state plus an explicitly null or blank `embargo_date`; GEO S4 reads
 only the ordered source-Type slot at `keywords[1]`; and OpenNeuro E4 requires a
 source-native versioned dataset DOI.
+
+Adapter `1.1.0` adds one OpenAIRE-only exact registry. After case-folding and
+whitespace normalization, it maps exactly 34 audited license strings and the
+access value `embargo`; punctuation, URL paths, queries, and fragments are not
+rewritten or matched by substring. The 34 license entries cover 740,112
+observed records; 57 were already matched by the `1.0.0` Creative Commons URL
+parser, so 740,055 are newly recognized. The access alias makes another 885
+currently not-evaluable records scorable, for a projected net uplift of
+740,940. PDM, RightsStatements.org In Copyright, HAL copyright,
+public-domain-mark, and all other audited governance values remain not
+evaluable. No other repository adapter consults this registry.
 
 Score one row through the Python API:
 
@@ -369,6 +381,7 @@ contracts/
   normalized-production-snapshot-1.0.0.json # Restored records export schema
   normalized-production-source-audit-1.0.0.json # Transport/numeric preflight
   normalized-production-policies-1.0.0.json # Per-repository evidence rules
+  openaire-open-mapping-registry-1.0.0.json # Exact audited OpenAIRE aliases
   share-pledge-mapping-receipt-1.0.0.json # Frozen pledge parity projection
 scoring/
   result_contract.py              # Canonical input/result semantics
@@ -379,6 +392,7 @@ scoring/
   rescore_unified.py              # Historical inline-mapping prototype
 tests/
   fixtures/                       # Cross-repository contract-parity cases
+    openaire_open_mapping_cases.json # Positive counts and exact near misses
   test_normalized_production_snapshot.py # Repository policy fixtures
   test_production_snapshot_batch.py # CSV/mask/checkpoint integration
   test_production_snapshot_sharding.py # psql transport and partition vectors
