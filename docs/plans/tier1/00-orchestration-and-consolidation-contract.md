@@ -9,6 +9,21 @@ Five agents run in parallel. This document is the contract that lets their
 independent outputs consolidate with zero coordination. **No agent reads another
 agent's output. Every artifact has exactly one writer.**
 
+## Release scope — DECIDED 2026-07-15: R is decoupled
+
+- **`0.2.0` = S/H/A/E across all 11 repos, shipped now.** Signals R1–R5 are
+  marked `unsupported` for every repo in `0.2.0` (no repo has file evidence at
+  compose time). This is a release-scope choice, recorded in each pledge; it is
+  NOT a claim that files are absent.
+- **`0.3.0` adds R** when the file harvest completes. It flips R1–R5 to
+  supported/evaluable per repo and never rewrites `0.2.0`.
+- **Critical path for `0.2.0` today:** the missing *metadata* (CT, GEO, SRA, full
+  Dryad) + Agent 6's OpenAIRE boolean provenance audit + Agent 2 compose. The
+  Zenodo file crawl (weeks) is explicitly OFF this path — it feeds `0.3.0`.
+- Consequence: Agent 5 runs in the background for `0.3.0`; Agent 6 is now on the
+  critical path because OpenAIRE (96% of corpus) is S/H/A/E-only and its scored
+  rate depends on the boolean verdicts.
+
 ## Agent roster
 
 | Agent | Job | Reads | Writes |
