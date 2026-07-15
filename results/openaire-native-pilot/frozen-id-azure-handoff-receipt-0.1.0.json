@@ -1,0 +1,39 @@
+{
+  "receipt": {
+    "name": "sharescore-openaire-frozen-id-azure-handoff",
+    "version": "1.0.0",
+    "created_at": "2026-07-15T15:17:00Z"
+  },
+  "storage": {
+    "account": "stsharescoreprodca6829",
+    "container": "source-snapshots",
+    "prefix": "share2/0.2.0/native-openaire-ids/",
+    "authentication": "green-worker-managed-identity",
+    "overwrite": false
+  },
+  "blobs": [
+    {
+      "name": "openaire-0.1.0-frozen-ids.csv.gz",
+      "uri": "https://stsharescoreprodca6829.blob.core.windows.net/source-snapshots/share2/0.2.0/native-openaire-ids/openaire-0.1.0-frozen-ids.csv.gz?versionid=2026-07-15T15%3A16%3A48.4334919Z",
+      "version_id": "2026-07-15T15:16:48.4334919Z",
+      "etag": "0x8DEE284171A1547",
+      "content_length": 1376768764,
+      "sha256": "abdcd2c265ead6b2449ca00558aeba77c1e05972a8aab9e28ec68ee335ad3520"
+    },
+    {
+      "name": "frozen-id-export-receipt-0.1.0.json",
+      "uri": "https://stsharescoreprodca6829.blob.core.windows.net/source-snapshots/share2/0.2.0/native-openaire-ids/frozen-id-export-receipt-0.1.0.json?versionid=2026-07-15T15%3A16%3A21.2842512Z",
+      "version_id": "2026-07-15T15:16:21.2842512Z",
+      "etag": "0x8DEE28406EB7010",
+      "content_length": 1479,
+      "sha256": "81ed4fe1ba75afa37f9138825a21fdd1499783c3bd5dccbcd39d9405feb972f2"
+    }
+  ],
+  "verification": {
+    "immutable_version_ids_recorded": true,
+    "remote_content_lengths_match": true,
+    "source_export_rows": 73442068,
+    "production_touched": false,
+    "score_release_0_2_touched": false
+  }
+}

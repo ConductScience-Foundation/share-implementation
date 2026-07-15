@@ -2,6 +2,43 @@
 
 All notable changes to `share-implementation` are documented here.
 
+## [0.5.0] - 2026-07-15
+
+### Added
+
+- Added a provenance-preserving OpenAIRE Graph `10.6.0` native-evidence
+  contract and deterministic adapter for S4, H2, H5, and A1-A4.
+- Added exact COAR access, approved subject-scheme, contributor-PID, license,
+  description, and embargo decision boundaries with bounded evidence receipts.
+- Added an aggregate-only BigQuery pilot with exact frozen-ID validation,
+  cumulative `$2.00` cost enforcement, deterministic jobs, checkpoint/resume,
+  dead letters, and canonical receipts; the CLI exposes no full-export mode.
+- Added positive, negative, malformed, near-miss, budget, checkpoint, and
+  deterministic-output fixtures plus pinned SQL templates and pilot results.
+
+### Changed
+
+- Advanced the component producer version to `0.5.0`; the normalized snapshot
+  scorer's version-bound identity is now
+  `a237b3b5d76d709e009adbbcf0f845bff5f82f74687cf4ebbe43fb4643105ca7`.
+
+### Validated
+
+- Verified the frozen OpenAIRE `0.1.0` eligibility set contains exactly
+  `73,442,068` unique IDs and the OpenAIRE `10.6.0` source contains exactly
+  `86,236,354` unique IDs.
+- Found `68,074,998` exact native matches (`92.692104%`) and `5,367,070`
+  unmatched historical IDs (`7.307896%`). The coverage receipt is therefore
+  blocked for a complete frozen-population export, as intended.
+- Billed `105,194,192,896` bytes (`$0.597960` at `$6.25/TiB`) for validation
+  and aggregate coverage; no native evidence rows were exported.
+
+### Not included
+
+- No namespace, DOI, fuzzy, case-folded, or inferred crosswalk is authorized.
+- No relations query, relation-derived signal, production rescore, score
+  release, tag, merge, or deployment is included.
+
 ## [0.4.0] - 2026-07-15
 
 ### Added

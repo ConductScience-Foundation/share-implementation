@@ -1,0 +1,120 @@
+{
+  "evaluation_time": "2026-07-15T12:00:00Z",
+  "positive": {
+    "frozen_source_id": "doi_dedup___::positive001",
+    "native_id": "doi_dedup___::positive001",
+    "bestAccessRight": {
+      "code": "c_abf2",
+      "label": "OPEN",
+      "scheme": "http://vocabularies.coar-repositories.org/documentation/access_rights/"
+    },
+    "embargoEndDate": null,
+    "descriptions": [
+      "This dataset documents a reproducible observational sampling campaign, including the study context, measurements, quality controls, and the procedures used to prepare the deposited tables for reuse."
+    ],
+    "instances": [
+      {
+        "accessRight": {
+          "code": "c_abf2",
+          "label": "OPEN",
+          "scheme": "http://vocabularies.coar-repositories.org/documentation/access_rights/"
+        },
+        "license": "CC 0",
+        "publicationDate": "2025-01-01"
+      }
+    ],
+    "subjects": [
+      {
+        "subject": {
+          "scheme": "FOS",
+          "value": "01 natural sciences"
+        },
+        "provenance": {
+          "provenance": "Inferred by OpenAIRE",
+          "trust": "0.85"
+        }
+      }
+    ],
+    "authors": [
+      {
+        "fullName": "Example Researcher",
+        "pid": {
+          "id": {
+            "scheme": "orcid",
+            "value": "0000-0002-1825-0097"
+          },
+          "provenance": {
+            "provenance": "Harvested",
+            "trust": "0.9"
+          }
+        }
+      }
+    ]
+  },
+  "negative": {
+    "frozen_source_id": "doi_dedup___::negative001",
+    "native_id": "doi_dedup___::negative001",
+    "bestAccessRight": {
+      "code": "c_16ec",
+      "label": "RESTRICTED",
+      "scheme": "http://vocabularies.coar-repositories.org/documentation/access_rights/"
+    },
+    "embargoEndDate": null,
+    "descriptions": [
+      "Short description."
+    ],
+    "instances": [
+      {
+        "license": "cc-by-nc-4.0"
+      }
+    ],
+    "subjects": [
+      {
+        "subject": {
+          "scheme": "keyword",
+          "value": "open science"
+        }
+      }
+    ],
+    "authors": [
+      {
+        "fullName": "No PID Researcher",
+        "pid": null
+      }
+    ]
+  },
+  "unknown": {
+    "frozen_source_id": "doi_dedup___::unknown001",
+    "native_id": "doi_dedup___::unknown001",
+    "bestAccessRight": {
+      "code": "open",
+      "label": "OPEN",
+      "scheme": "internal-namespace"
+    },
+    "embargoEndDate": "2027-01-01",
+    "descriptions": null,
+    "instances": [
+      {
+        "license": "pdm"
+      }
+    ],
+    "subjects": [
+      {
+        "subject": {
+          "scheme": "unregistered-taxonomy",
+          "value": "example"
+        }
+      }
+    ],
+    "authors": [
+      {
+        "pid": {
+          "id": {
+            "scheme": "orcid_pending",
+            "value": "0000-0002-1825-0097"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "contract": {
+    "name": "sharescore-openaire-native-evidence",
+    "version": "1.0.0",
+    "repository_id": "openaire",
+    "adapter_name": "openaire-graph-native",
+    "adapter_version": "1.0.0",
+    "source_project": "openaire-graph",
+    "source_dataset": "oag_v10_6_0",
+    "source_table": "datasets",
+    "source_location": "EU",
+    "source_model_version": "10.6.0",
+    "source_documentation": "https://graph.openaire.eu/docs/10.6.0/data-model/entities/research-product/",
+    "cloud_documentation": "https://graph.openaire.eu/docs/cloud-access/"
+  },
+  "frozen_eligibility": {
+    "score_release_version": "0.1.0",
+    "source_snapshot_ref": "sharescore-production-snapshot-20260714",
+    "repository_id": "openaire",
+    "expected_unique_ids": 73442068,
+    "join": "exact-string-equality",
+    "required_id_type": "STRING",
+    "require_nonempty": true,
+    "require_unique": true,
+    "require_ascii": true,
+    "allow_current_table_as_eligibility_source": false
+  },
+  "source_projection": [
+    "id",
+    "bestAccessRight",
+    "embargoEndDate",
+    "descriptions",
+    "instances",
+    "subjects",
+    "authors"
+  ],
+  "access_vocabulary": {
+    "scheme": "http://vocabularies.coar-repositories.org/documentation/access_rights/",
+    "vocabulary_pid": "https://vocabularies.coar-repositories.org/access_rights/",
+    "values": [
+      {
+        "code": "c_abf2",
+        "label": "OPEN",
+        "canonical": "open"
+      },
+      {
+        "code": "c_f1cf",
+        "label": "EMBARGO",
+        "canonical": "embargoed"
+      },
+      {
+        "code": "c_16ec",
+        "label": "RESTRICTED",
+        "canonical": "restricted"
+      },
+      {
+        "code": "c_14cb",
+        "label": "CLOSED",
+        "canonical": "closed"
+      }
+    ],
+    "match": "exact-scheme-and-code-with-casefolded-label-cross-check"
+  },
+  "license_vocabulary": {
+    "registry_name": "sharescore-openaire-open-mapping-registry",
+    "registry_version": "1.0.0",
+    "registry_sha256": "e3eaae114b03d5235734c2b30facc4ca417949b5f1dce59f8b7d4a36e79da348",
+    "match": "existing-pinned-openaire-exact-license-resolution"
+  },
+  "controlled_subject_schemes": [
+    "FOS",
+    "SDG"
+  ],
+  "person_pid_schemes": [
+    "orcid"
+  ],
+  "signals": {
+    "S4": {
+      "rule_id": "openaire.native.subject-controlled.v1",
+      "field": "subjects[*].subject",
+      "requires_scheme": true
+    },
+    "H2": {
+      "rule_id": "openaire.native.contributor-pid.v1",
+      "field": "authors[*].pid.id",
+      "requires_scheme": true
+    },
+    "H5": {
+      "rule_id": "openaire.native.description-substantive.v1",
+      "field": "descriptions[*]",
+      "minimum_normalized_length": 100
+    },
+    "A1": {
+      "rule_id": "openaire.native.access-declared.v1",
+      "fields": [
+        "bestAccessRight",
+        "instances[*].accessRight"
+      ]
+    },
+    "A2": {
+      "rule_id": "openaire.native.license-recognized.v1",
+      "field": "instances[*].license"
+    },
+    "A3": {
+      "rule_id": "openaire.native.license-open-data.v1",
+      "field": "instances[*].license"
+    },
+    "A4": {
+      "rule_id": "openaire.native.embargo-inactive.v1",
+      "fields": [
+        "bestAccessRight",
+        "instances[*].accessRight",
+        "embargoEndDate"
+      ],
+      "evaluation_time_required": true,
+      "prohibited_date_substitutes": [
+        "publicationDate",
+        "dateOfCollection"
+      ]
+    }
+  },
+  "unsupported_signals": [
+    "S1",
+    "S2",
+    "S3",
+    "S5",
+    "H1",
+    "H3",
+    "H4",
+    "A5",
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "E1",
+    "E2",
+    "E3",
+    "E4",
+    "E5"
+  ],
+  "relations_policy": {
+    "enabled": false,
+    "reason": "Core-table identity and coverage must reconcile before relation-derived evidence is admitted."
+  },
+  "output": {
+    "format": "openaire-native-evidence-jsonl-v1",
+    "encoding": "UTF-8",
+    "record_order": "frozen-id-ascending-ascii",
+    "bounded_evidence": true,
+    "raw_description_in_output": false,
+    "canonical_score_result_contract": "share-score-result-1.0.0"
+  },
+  "cost_guard": {
+    "dry_run_required": true,
+    "default_maximum_bytes_billed": 200000000000,
+    "default_price_usd_per_tib": 6.25,
+    "hard_run_cost_cap_usd": 2.0,
+    "full_export_authorized": false
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "identity": {
+    "adapter_sha256": "53e0319ac177ee24f295897b61777a659604c81db304d4938e03093327053596",
+    "contract_sha256": "877787010ea9e78fbc96e5bb84b9cff6215ca67653e8c4fe1084390dd673dbcd",
+    "coverage_query_sha256": "3530f9bca12e45a1e71f47e4f27a0b4155c9fee5a1e2cadad85a1c92146724b1",
+    "evaluation_time": "2026-07-15T15:10:45Z",
+    "expected_frozen_ids": 73442068,
+    "frozen_manifest_sha256": "81ed4fe1ba75afa37f9138825a21fdd1499783c3bd5dccbcd39d9405feb972f2",
+    "frozen_table": "conductscience.share2_native_pilot.frozen_openaire_ids_0_1_0",
+    "location": "EU",
+    "max_cost_usd": "2.00",
+    "maximum_bytes_billed": 200000000000,
+    "price_usd_per_tib": "6.25",
+    "run_id": "openaire-native-coverage-20260715",
+    "source_table": "openaire-graph.oag_v10_6_0.datasets",
+    "validation_query_sha256": "1c1ec2b2d9b833c1d3a30efe213b1d20b5815c3a9014ad04d592459ac5b72298"
+  },
+  "identity_sha256": "f93cb954efdf05f338b4d5da4eb25b9d20fe806444621aba90989ae7a8273db0",
+  "stages": {
+    "dry_run_coverage": {
+      "job_id": "sharescore_native_openaire-native-coverage-20260715_dry_2a15b5fc87ce356d",
+      "rows": [],
+      "total_bytes_billed": 0,
+      "total_bytes_processed": 97528747489
+    },
+    "dry_run_validate": {
+      "job_id": "sharescore_native_openaire-native-coverage-20260715_dry_4c68c2ee6f8e1b79",
+      "rows": [],
+      "total_bytes_billed": 0,
+      "total_bytes_processed": 7664564256
+    },
+    "execute_coverage": {
+      "job_id": "sharescore_native_openaire-native-coverage-20260715_execute_b746b0e54b9dc42f",
+      "rows": [
+        {
+          "best_coar_access_count": 41017030,
+          "contributor_pid_candidate_count": 194719,
+          "controlled_subject_candidate_count": 2580092,
+          "embargo_end_date_count": 1824095,
+          "explicit_license_count": 47086725,
+          "instance_coar_access_count": 41017030,
+          "joined_row_count": 73442068,
+          "malformed_authors_count": 0,
+          "malformed_best_access_count": 0,
+          "malformed_descriptions_count": 0,
+          "malformed_instances_count": 0,
+          "malformed_subjects_count": 0,
+          "matched_native_count": 68074998,
+          "recognized_license_candidate_count": 47026869,
+          "substantive_description_candidate_count": 21791776,
+          "unmatched_frozen_count": 5367070
+        }
+      ],
+      "total_bytes_billed": 97529102336,
+      "total_bytes_processed": 97528747489
+    },
+    "execute_validate": {
+      "job_id": "sharescore_native_openaire-native-coverage-20260715_execute_3ca402446f6316d7",
+      "rows": [
+        {
+          "frozen_distinct_id_count": 73442068,
+          "frozen_invalid_id_count": 0,
+          "frozen_non_ascii_id_count": 0,
+          "frozen_row_count": 73442068,
+          "native_distinct_id_count": 86236354,
+          "native_invalid_id_count": 0,
+          "native_row_count": 86236354
+        }
+      ],
+      "total_bytes_billed": 7665090560,
+      "total_bytes_processed": 7664564256
+    },
+    "publish_receipt": {
+      "receipt_sha256": "b8278537dda4ff679b0f64ff8cbaf9cd7e0fc28ccb338bd0164d14d7da0b3b58",
+      "status": "blocked"
+    }
+  },
+  "version": "1.0.0"
+}

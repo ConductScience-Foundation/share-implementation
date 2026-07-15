@@ -1,3 +1,5 @@
 contracts/share-rubric-2.0.0-beta.1.json text eol=lf
 contracts/*.json text eol=lf
 tests/fixtures/*.json text eol=lf
+results/openaire-native-pilot/*.json text eol=lf
+scoring/sql/openaire_native_*.sql text eol=lf

@@ -2,7 +2,7 @@
 
 Reference scoring code and reproducibility artifacts for the SHARE framework.
 
-- Component version: `0.4.0`
+- Component version: `0.5.0`
 - Result contract: `1.0.0`
 - Candidate rubric: `2.0.0-beta.1`
 - Candidate status: validated candidate, not adopted, not live
@@ -14,6 +14,11 @@ This repository now keeps three paths deliberately separate:
    the restored, flattened ShareScore `records` table. It awards only signals
    the pinned repository policy can still prove.
 3. `scoring/rescore_unified.py` is the historical inline-mapping prototype. Its filenames and numerical artifacts are preserved for reproducibility, but it is not the SHARE 2.0 candidate scorer.
+
+The `0.5.0` OpenAIRE native pilot is a fourth, deliberately isolated path. It
+reads richer OpenAIRE Graph `10.6.0` fields only after an exact join to the
+frozen `0.1.0` eligibility IDs. It does not replace the normalized production
+adapter or modify any score release.
 
 ## Repository ecosystem
 
@@ -40,6 +45,54 @@ For tests:
 python -m pip install -r requirements-dev.txt
 python -m pytest -q
 ```
+
+For the optional OpenAIRE BigQuery pilot dependencies:
+
+```bash
+python -m pip install -r requirements-openaire-native.txt
+```
+
+## OpenAIRE native-evidence pilot
+
+`scoring/openaire_native.py` evaluates only seven defensible native signals:
+S4, H2, H5, and A1-A4. The exact evidence rules are pinned in
+`contracts/openaire-native-evidence-1.0.0.json`. Eighteen other signals remain
+explicitly unsupported. The adapter does not infer openness from namespaces or
+URLs, does not use publication or collection dates as embargo evidence, and
+does not query the OpenAIRE relations table.
+
+The aggregate pilot validates a caller-owned frozen-ID table before reporting
+coverage. It has no full-export command. Run the free dry run first:
+
+```bash
+python -m scoring.pilot_openaire_native \
+  --billing-project conductscience \
+  --frozen-table conductscience.share2_native_pilot.frozen_openaire_ids_0_1_0 \
+  --frozen-manifest-sha256 81ed4fe1ba75afa37f9138825a21fdd1499783c3bd5dccbcd39d9405feb972f2 \
+  --run-id openaire-native-coverage-20260715 \
+  --evaluation-time 2026-07-15T15:10:45Z \
+  --output-dir results/openaire-native-pilot \
+  --dry-run-only
+```
+
+Only after reviewing the receipt, resume the identical checkpoint without
+`--dry-run-only`. The two paid queries share one cumulative `$2.00` byte
+ceiling. At the pinned run, BigQuery projected `$0.597955` and billed
+`$0.597960`.
+
+The exact join matched `68,074,998` of `73,442,068` frozen IDs
+(`92.692104%`). It did not find `5,367,070` IDs in the pinned native table, so
+the canonical receipt is `blocked` and no full extraction was attempted. The
+largest unmatched namespaces were `doi_dedup___` (`1,959,409`) and
+`doi_________` (`1,696,150`). These are observations, not permission to infer
+aliases; a complete native rescore needs a separately governed, versioned
+crosswalk or a source snapshot that contains the historical IDs.
+
+Source documentation is pinned at:
+
+- https://graph.openaire.eu/docs/10.6.0/data-model/entities/research-product/
+- https://graph.openaire.eu/docs/cloud-access/
+- https://vocabularies.coar-repositories.org/access_rights/
 
 ## Score explicit SHARE 2.0 beta decisions
 
@@ -186,7 +239,7 @@ Upstream source branch: https://github.com/ShuhanCS/sharescore/tree/codex/share2
 
 ## Normalized production adapter
 
-Component `0.4.0` includes a deterministic adapter for a restored PostgreSQL
+Component `0.4.0` introduced a deterministic adapter for a restored PostgreSQL
 `records` export. Its source and policy identities are pinned:
 
 | Contract | Version | SHA-256 |
@@ -197,7 +250,7 @@ Component `0.4.0` includes a deterministic adapter for a restored PostgreSQL
 | Pledge mapping receipt | `1.0.0` | `5f5d759342b3b7d3b5a390aaabc3b714a84e077660961a558425b9f9dea246dc` |
 | OpenAIRE exact open-mapping registry | `1.0.0` | `e3eaae114b03d5235734c2b30facc4ca417949b5f1dce59f8b7d4a36e79da348` |
 | Deterministic adapter identity | `1.1.0` | `f9f2e23b6f98f5b782421756002fa3ecb8f3d9e3c7b2a40357d8ba4226f07604` |
-| Deterministic scorer identity | `0.4.0` | `5515cfcb5d3447c0a6e7198c03ab16e056908265c0139496466e69895a90add4` |
+| Deterministic scorer identity | `0.5.0` | `a237b3b5d76d709e009adbbcf0f845bff5f82f74687cf4ebbe43fb4643105ca7` |
 
 The source row must retain `records.id` and `records.repository`. Database `id`
 is used verbatim as both backend `record_id` and `source_record_key`; DOI,

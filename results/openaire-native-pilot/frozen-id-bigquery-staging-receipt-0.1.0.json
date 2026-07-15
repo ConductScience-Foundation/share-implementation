@@ -1,0 +1,62 @@
+{
+  "receipt": {
+    "name": "sharescore-openaire-frozen-id-bigquery-staging",
+    "version": "1.0.0",
+    "created_at": "2026-07-15T15:37:15Z"
+  },
+  "source_export": {
+    "score_release": "0.1.0",
+    "repository_id": "openaire",
+    "expected_rows": 73442068,
+    "compressed_bytes": 1376768764,
+    "compressed_sha256": "abdcd2c265ead6b2449ca00558aeba77c1e05972a8aab9e28ec68ee335ad3520",
+    "uncompressed_bytes": 3451777196,
+    "uncompressed_sha256": "eb21208dfb808ae3881bb7d1887c8265f48167c9af2498c6df78f56644ba05e5",
+    "manifest_sha256": "81ed4fe1ba75afa37f9138825a21fdd1499783c3bd5dccbcd39d9405feb972f2"
+  },
+  "gcs_mirror": {
+    "uri": "gs://sharescore-native-pilot-ca682998/share2/0.2.0/native-openaire-ids/openaire-0.1.0-frozen-ids.csv.gz",
+    "generation": "1784129610142018",
+    "size": 1376768764,
+    "crc32c_base64": "C4VZRw==",
+    "component_count": 28,
+    "location": "EU"
+  },
+  "bigquery_staging": {
+    "table": "conductscience.share2_native_pilot.frozen_openaire_ids_0_1_0",
+    "location": "EU",
+    "schema": "id STRING NULLABLE",
+    "clustering_fields": [
+      "id"
+    ],
+    "num_rows": 73442068,
+    "logical_bytes": 3525219264,
+    "created_at": "2026-07-15T15:28:56.715Z",
+    "etag": "N+pDXLBCk1xyEfVPZJZG+g=="
+  },
+  "successful_load_job": {
+    "job_id": "bqjob_r5052dd2c7d1f5298_0000019f665dd490_1",
+    "started_at": "2026-07-15T15:25:58.195Z",
+    "ended_at": "2026-07-15T15:28:56.801Z",
+    "input_files": 1,
+    "input_file_bytes": 3451777196,
+    "output_rows": 73442068,
+    "output_bytes": 3525219264,
+    "bad_records": 0,
+    "billing": "BigQuery load jobs are not query-byte billed"
+  },
+  "cancelled_redundant_load": {
+    "job_id": "bqjob_r4f0449944cf74133_0000019f666ada6d_1",
+    "source_uri": "gs://sharescore-native-pilot-ca682998/share2/0.2.0/native-openaire-ids/openaire-0.1.0-frozen-ids.csv.gz",
+    "reason": "The earlier client-side load was discovered to have completed asynchronously; this later append was cancelled before commit to prevent duplicate staging rows.",
+    "ended_at": "2026-07-15T15:37:09.478Z",
+    "terminal_state": "cancelled"
+  },
+  "verification": {
+    "final_row_count_matches_frozen_export": true,
+    "final_table_last_modified_by_successful_load_only": true,
+    "exact_id_join_only": true,
+    "production_touched": false,
+    "score_release_0_2_touched": false
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "receipt": {
+    "name": "sharescore-openaire-native-unmatched-namespace-diagnostic",
+    "version": "1.0.0",
+    "created_at": "2026-07-15T15:39:58.870Z"
+  },
+  "source": {
+    "frozen_table": "conductscience.share2_native_pilot.frozen_openaire_ids_0_1_0",
+    "native_table": "openaire-graph.oag_v10_6_0.datasets",
+    "location": "EU"
+  },
+  "query": {
+    "template": "scoring/sql/openaire_native_unmatched_namespaces.sql",
+    "executed_query_sha256": "6c5c7f224817dfdda4791d283effdbe7b0e51e1626cdc7299062684744e2b744",
+    "join": "exact n.id = f.id",
+    "normalization_or_alias_mapping": false,
+    "job_id": "sharescore_native_openaire_unmatched_prefix_20260715",
+    "dry_run_bytes_processed": 7664564256,
+    "actual_bytes_processed": 7664564256,
+    "actual_bytes_billed": 7665090560,
+    "actual_cost_usd_at_6_25_per_tib": "0.043571"
+  },
+  "coverage": {
+    "frozen_ids": 73442068,
+    "exact_matches": 68074998,
+    "unmatched_ids": 5367070,
+    "exact_match_percent": "92.692104",
+    "unmatched_percent": "7.307896",
+    "top_30_unmatched_ids": 5346505,
+    "outside_top_30": 20565,
+    "top_two_doi_namespaces_percent_of_unmatched": "68.110887"
+  },
+  "top_namespaces": [
+    {"id_namespace": "doi_dedup___", "unmatched_count": 1959409},
+    {"id_namespace": "doi_________", "unmatched_count": 1696150},
+    {"id_namespace": "r3c4b2081b22", "unmatched_count": 674506},
+    {"id_namespace": "uniprot_____", "unmatched_count": 569267},
+    {"id_namespace": "od______2659", "unmatched_count": 100647},
+    {"id_namespace": "pdb_________", "unmatched_count": 81741},
+    {"id_namespace": "r3f5b9831893", "unmatched_count": 57131},
+    {"id_namespace": "dedup_wf_002", "unmatched_count": 47625},
+    {"id_namespace": "od______1726", "unmatched_count": 42680},
+    {"id_namespace": "r3110ae70d66", "unmatched_count": 18367},
+    {"id_namespace": "RECOLECTA___", "unmatched_count": 17297},
+    {"id_namespace": "od______1664", "unmatched_count": 14878},
+    {"id_namespace": "pdb_dedup___", "unmatched_count": 9330},
+    {"id_namespace": "od_______109", "unmatched_count": 8887},
+    {"id_namespace": "od_______212", "unmatched_count": 7896},
+    {"id_namespace": "od______1594", "unmatched_count": 6849},
+    {"id_namespace": "od_______883", "unmatched_count": 5534},
+    {"id_namespace": "od______1500", "unmatched_count": 4534},
+    {"id_namespace": "r3730f562f9e", "unmatched_count": 3933},
+    {"id_namespace": "od_______453", "unmatched_count": 2729},
+    {"id_namespace": "pmid________", "unmatched_count": 2269},
+    {"id_namespace": "r35b1d25946e", "unmatched_count": 2242},
+    {"id_namespace": "od______2079", "unmatched_count": 2101},
+    {"id_namespace": "od______2778", "unmatched_count": 1903},
+    {"id_namespace": "od______1018", "unmatched_count": 1579},
+    {"id_namespace": "475c1990cbb2", "unmatched_count": 1524},
+    {"id_namespace": "od_______935", "unmatched_count": 1439},
+    {"id_namespace": "od______2485", "unmatched_count": 1436},
+    {"id_namespace": "od______2402", "unmatched_count": 1340},
+    {"id_namespace": "od______1875", "unmatched_count": 1282}
+  ],
+  "decision": {
+    "status": "blocked_for_complete_frozen_population",
+    "reason": "The v10.6.0 native table does not contain 5,367,070 frozen 0.1 IDs under exact equality.",
+    "safe_scope": "Native extraction can proceed only for the 68,074,998 exact matches unless a separately versioned and reviewed crosswalk is approved.",
+    "namespace_openness_inferred": false,
+    "full_export_executed": false
+  }
+}
