@@ -28,6 +28,24 @@ Output: `misc/share2-tier1/scores/<repo>/<repo>-shard-*.csv` + one
 - Distribution (ceiling 28 = 7 supported ×4): mean 23.49; 28→13,077, 24→5,408,
   20→17,391, 16→157. source_missing_records=22,956 (geographic/formats sparse).
 
+### Ready repos scored + fully validated (per-row invariants + reconciliation)
+| repo | rows | shards | status | source_missing | notes |
+| --- | ---: | ---: | --- | ---: | --- |
+| NASA | 36,033 | 4 | all scored | 22,956 | canonical; mean 23.49 |
+| Zenodo | 1,328,100 | 8 | all scored | 0 | complete harvest → evaluable_absent |
+| OpenNeuro | 1,818 | 2 | all scored | 1,167 | canonical |
+| EDI | 46,710 | 4 | all scored | 0 | pre-scored flag path (complete EML) |
+| OpenAIRE | 73.4M | 64 | running | — | Agent-6 set {S4,H5,A1,A2,A3,A5} |
+
+All 4 finished repos (1,412,661 rows) pass every backend invariant: header ==
+`CSV_FIELDS`, mask nesting, `total == 4·popcount(passed)`, bucket sums,
+`sha256(id) mod N` shard membership, deterministic `score_digest`, per-shard
+sha256 parity, unique ids, and `input == scored+unsup+not_eval+failed+dead`.
+
+Not yet scoreable (Coordinator-gated): **GEO** 31% harvested (85,500/273,676);
+**ClinicalTrials/Dryad/SRA** snapshots still mid-write (locked). **Figshare(63)/
+OSF(1)** have no snapshot → unsupported, handled at packaging (no scored rows).
+
 ### AUDIT DIVERGENCE FLAGGED — OpenAIRE S3
 `tier1_compose.py` lists OpenAIRE supported = `[S3,S4,H5,A1,A2,A3,A5]`, but
 **Agent 6's provenance verdict forces S3 (`has_contributors`) → `not_evaluable`
@@ -39,6 +57,8 @@ evidence." The scorer therefore uses the **Agent-6 supported set
 The compose *scored count* is unaffected (H5 = `has_descriptions` is non-null for
 every record, so every record stays evaluable → scored). Only per-record scores
 lose the fabricated S3 points for ~32M records. `tier1_compose.py`'s `supported`
-list should be corrected to match (count math unchanged).
+list should be corrected to match (count math unchanged). CONFIRMED: the
+`openaire.source.json` receipt was updated to `captured_signals:
+[S4,H5,A1,A2,A3,A5]`, which now agrees with this scorer and Agent 6.
 
 ## Items 2-4 — pledges v2, fold CT/GEO/SRA/Dryad, package 0.2.0 — NOT STARTED

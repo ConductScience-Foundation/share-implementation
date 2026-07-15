@@ -189,6 +189,26 @@ def canonical_scorer(id_col: str, captured: list[str]) -> RepoScorer:
     )
 
 
+# EDI (audit/receipt): pre-scored binary signal flags over COMPLETE EML metadata.
+# Every record is evaluable -> a 0 is an observed absence (evaluable_absent),
+# never source_missing. Flag column name == signal id (R*p columns are the R
+# provenance flags, decoupled to 0.3.0). record_id = packageid (native id).
+def edi_states(row: Mapping[str, Any], supported: frozenset) -> "OrderedDict[str, str]":
+    states = _blank_states()
+    for sid in SIGNAL_IDS:
+        if sid in supported:
+            states[sid] = "present" if row.get(sid) in (1, True) else "absent"
+    return states
+
+
+def edi_scorer(captured: list[str], available: frozenset) -> RepoScorer:
+    supported = frozenset(s for s in captured if s not in R_SIGNALS and s in available)
+    return RepoScorer(
+        kind="edi", id_col="packageid", columns=sorted(supported),
+        builder=lambda row: edi_states(row, supported),
+    )
+
+
 OPENAIRE_SCORER = RepoScorer(
     kind="openaire", id_col="id",
     columns=["has_subjects", "has_descriptions", "best_access_right_label", "license", "formats"],
@@ -349,11 +369,22 @@ def run_repo(*, repo: str, snapshot_path: str, table: str, scorer: RepoScorer,
     return manifest
 
 
-def scorer_for(repo: str, captured: list[str], id_col: str) -> RepoScorer:
+def _table_columns(snapshot_path: str, table: str) -> frozenset:
+    con = duckdb.connect(snapshot_path, read_only=True)
+    try:
+        return frozenset(r[1] for r in con.execute(f'PRAGMA table_info("{table}")').fetchall())
+    finally:
+        con.close()
+
+
+def scorer_for(repo: str, captured: list[str], id_col: str, *,
+               snapshot_path: str = "", table: str = "share_evidence") -> RepoScorer:
     if repo == "openaire":
         return OPENAIRE_SCORER
     if repo == "zenodo":
         return ZENODO_SCORER
+    if repo == "edi":
+        return edi_scorer(captured, _table_columns(snapshot_path, table))
     return canonical_scorer(id_col, captured)
 
 
@@ -372,7 +403,9 @@ def main(argv: Optional[list[str]] = None) -> int:
     receipt = json.loads(args.registry.read_text(encoding="utf-8"))
     repo = receipt["repo"]
     scorer = scorer_for(repo, receipt.get("captured_signals", []),
-                        receipt.get("id_col", "record_id"))
+                        receipt.get("id_col", "record_id"),
+                        snapshot_path=receipt["snapshot_path"],
+                        table=receipt.get("table", "share_evidence"))
     manifest = run_repo(
         repo=repo, snapshot_path=receipt["snapshot_path"],
         table=receipt.get("table", "share_evidence"), scorer=scorer,
