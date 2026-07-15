@@ -1,7 +1,14 @@
 # Executor agent — SHARE 2.0 Tier-1 build (Agent 2's remaining task items)
 
-**Read first:** `docs/plans/tier1/00-orchestration-and-consolidation-contract.md`
-and `docs/plans/tier1/agent-2-compose-0.2.0-partial.md` (the audited mapping).
+> **RENUMBER (2026-07-15):** everything below that says "0.2.0" is now **`0.3.0`
+> "native"**; the R release is **`0.4.0`**. Agent 0 owns `0.2.0` (normalized).
+> You do NOT run a separate publish — feed per-record artifacts + a `0.3.0`
+> release-config (`source.kind = rich re-harvest`) into Agent 0's
+> `share2_release_orchestrator.py`. See `release-numbering-alignment.md`.
+
+**Read first:** `docs/plans/tier1/release-numbering-alignment.md`,
+`docs/plans/tier1/00-orchestration-and-consolidation-contract.md`, and
+`docs/plans/tier1/agent-2-compose-0.2.0-partial.md` (the audited mapping).
 
 **Role:** run the remaining Agent-2 *build* items toward release `0.2.0`, while the
 Coordinator watches the fan-out and composes coverage. You produce the artifacts a
