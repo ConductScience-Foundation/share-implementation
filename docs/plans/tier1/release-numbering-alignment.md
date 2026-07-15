@@ -35,23 +35,30 @@ release now numbered **0.3.0**.
 - **Coordinator (me):** STATUS.md tracks both lanes; signal Agent 0 when the
   Executor's `0.3.0` artifacts + release-config reconcile for all 11 repos.
 
-## 0.3.0 has its OWN eligibility manifest (CORRECTION 2026-07-15)
+## 0.3.0 eligibility = FROZEN production universe — MODEL A (DECIDED 2026-07-15)
 
-`0.3.0` native scores a **freshly API-harvested cohort**, which does NOT equal the
-frozen normalized-snapshot eligibility (`76,402,788`) that `0.1.0`/`0.2.0` use.
-Repo counts differ legitimately: SRA 688,060 (vs 644,492 — biosample vs
-BioProject universe), Dryad 71,429 distinct datasets (vs 108,768 counting
-versions), CT 594,066 (vs 570,636), NASA 36,033 (vs 27,051), Zenodo 1,328,100.
+**Binding target:** Agent 0's `share2-rich-handoff-contract-v1.0.0`
+(`docs/ops/share2/score-releases/0.3.0/` on ShuhanCS/sharescore main). Its
+`release-config-1.2.0` schema hard-requires (`const`) `eligible_record_count =
+76402788`, the frozen per-repo counts (sra 644492, ct 570636, geo 273676, zenodo
+1287450, openaire 73442068 …), and `record_id_universe = "production-record-id-
+universe"` digested over exact production `records.id`.
 
-**Therefore:**
-- `0.3.0` release-config `source.eligible_record_count` = **sum of the rich-harvest
-  cohort** (each repo's distinct snapshot rows), NOT 76,402,788.
-- Dedup means **distinct `record_id` within a snapshot only**. Do NOT trim repos
-  down to the frozen production counts — that was an incorrect earlier instruction.
-- Each repo reconciles `eligible = scored + unsupported + not_evaluable + failed`
-  against ITS OWN rich snapshot count. The compose already does this correctly.
-- `source.kind = rich re-harvest` and its own source-snapshot manifest hashes make
-  `0.3.0` a distinct, self-consistent release from Agent 0's `0.2.0`.
+**RETRACTED:** the earlier "0.3.0 has its own rich eligibility" note was wrong.
+`0.3.0` scores the SAME 76,402,788 production records as 0.1.0/0.2.0, enriched —
+this preserves platform continuity (users see the same datasets, better scored).
+
+**Executor reframes to Model A:**
+- Key every output row by production `records.id`; the universe is the 76,402,788
+  production records, NOT the rich snapshot rows.
+- Join rich fields ON by DOI/native accession: `production LEFT JOIN rich`.
+- Hit the frozen per-repo counts; rich-extra records are dropped; production
+  records with no rich match get `source_missing` (may be `not_evaluable`).
+- Granularity joins required: SRA (bioproject), Dryad (version DOI → concept),
+  OpenNeuro (rich < production by 55). Audited scoring rules (Agent 6) carry over
+  unchanged — only the framing/keys change.
+- Dependency: the production `records.id ↔ doi ↔ repository` universe export from
+  Agent 0's snapshot.
 
 ## Unchanged
 Rubric stays frozen `2.0.0-beta.1` for every release. `0.1.0`/`0.2.0` are never
