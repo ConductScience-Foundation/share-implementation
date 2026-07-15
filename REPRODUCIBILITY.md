@@ -100,14 +100,25 @@ normalized-production-snapshot-1.0.0.json = 59a0c98aea60bc819bc1e161a5ac6382b11f
 normalized-production-source-audit-1.0.0.json = f736cffe465f8f9a558b4cfde08ebee7b8bcc69c8617a446a7a547fa03452659
 normalized-production-policies-1.0.0.json = 6c9f5ceb5c02bbf71b91ac888f902369265beaa420b014f06e4270ac9eaba2fa
 share-pledge-mapping-receipt-1.0.0.json = 5f5d759342b3b7d3b5a390aaabc3b714a84e077660961a558425b9f9dea246dc
-adapter identity = 171f4dda4ff6127d4617cadb253833d39019a1b3868072a8449be23da50d8d85
-scorer identity = cf187a59239fe974a69b4f30aeaf1d3ce82f0ac1746a68a691dad51921a17b62
+openaire-open-mapping-registry-1.0.0.json = e3eaae114b03d5235734c2b30facc4ca417949b5f1dce59f8b7d4a36e79da348
+adapter identity = f9f2e23b6f98f5b782421756002fa3ecb8f3d9e3c7b2a40357d8ba4226f07604
+scorer identity = 5515cfcb5d3447c0a6e7198c03ab16e056908265c0139496466e69895a90add4
 ```
 
 The receipt freezes the exact supported, not-evaluable, and unsupported
 partition plus the versioned rule IDs and pledge mapping digest for every
 repository. Its 45 pledge-level `not_evaluable` mappings remain terminal
 zero-point decisions; support ceilings count executable rules only.
+
+OpenAIRE adapter `1.1.0` additionally pins a normalized-exact-only registry.
+It contains 34 approved license source strings representing 740,112 observed
+records. One 57-record Creative Commons URL string already matched adapter
+`1.0.0`, leaving 740,055 newly recognized license records; the `embargo`
+access alias rescues another 885, for a projected net uplift of 740,940.
+Matching case-folds and collapses whitespace but preserves punctuation and URL
+query/fragment bytes. The registry is consulted only for OpenAIRE. Its
+explicit exclusion list keeps PDM, In Copyright, HAL copyright,
+public-domain-mark, and other governance-decision values not evaluable.
 
 The source audit pins the exact 76,402,788-row numeric preflight: zero negative
 values in citation, view, download, and impulse outcomes; zero non-finite
@@ -231,7 +242,7 @@ Historical filenames such as `unified_scores_v2.json` and `results/validation_v2
 
 A production rescore requires the restored database export, source and
 eligibility manifests, matching versioned pledges, and backend run/shard IDs.
-Component `0.3.0` supplies the deterministic flattened adapter and artifact
+Component `0.4.0` supplies the deterministic flattened adapter and artifact
 builder; it does not claim that flattened evidence is equivalent to a richer
 repository-native adapter. Unsupported and missing states remain visible and
 keep the fixed denominator of 25.

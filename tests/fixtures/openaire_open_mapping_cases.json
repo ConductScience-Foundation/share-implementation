@@ -1,0 +1,63 @@
+{
+  "fixture_version": "1.0.0",
+  "positive_registry": {
+    "filename": "openaire-open-mapping-registry-1.0.0.json",
+    "sha256": "e3eaae114b03d5235734c2b30facc4ca417949b5f1dce59f8b7d4a36e79da348",
+    "access_alias_count": 1,
+    "license_alias_count": 34,
+    "license_observed_records": 740112,
+    "preexisting_legacy_match_records": 57,
+    "newly_recognized_license_records": 740055,
+    "current_not_evaluable_records_rescued": 740940
+  },
+  "access_near_misses": [
+    "embargo pending",
+    "embargo?status=pending"
+  ],
+  "license_near_misses": [
+    {
+      "scheme": "apache-url",
+      "value": "https://www.apache.org/licenses/license-2.0.html?unreviewed=1"
+    },
+    {
+      "scheme": "canada-open-government-licence-url",
+      "value": "https://open.canada.ca/en/open-government-licence-canada?unreviewed=1"
+    },
+    {
+      "scheme": "creative-commons-label",
+      "value": "cc 0 public-domain-mark"
+    },
+    {
+      "scheme": "creative-commons-url",
+      "value": "http:/creativecommons.example/licenses/by/2.0/"
+    },
+    {
+      "scheme": "github-license-api",
+      "value": "https://api.github.com/licenses/agpl-3.0?unreviewed=1"
+    },
+    {
+      "scheme": "gnu-url",
+      "value": "https://www.gnu.org/licenses/gpl-3.0.html?unreviewed=1"
+    },
+    {
+      "scheme": "hal-licence-url",
+      "value": "http://hal.archives-ouvertes.fr/licences/etalab/?unreviewed=1"
+    },
+    {
+      "scheme": "open-data-commons-url",
+      "value": "https://opendatacommons.org/licenses/by/1.0/?unreviewed=1"
+    },
+    {
+      "scheme": "opensource-org-url",
+      "value": "https://opensource.org/licenses/mit?unreviewed=1"
+    },
+    {
+      "scheme": "spdx-url",
+      "value": "https://spdx.org/licenses/cc-by-4.0?unreviewed=1"
+    },
+    {
+      "scheme": "uk-open-government-licence-url",
+      "value": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/?unreviewed=1"
+    }
+  ]
+}

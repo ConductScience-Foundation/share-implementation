@@ -1,0 +1,316 @@
+{
+  "registry_contract": {
+    "name": "sharescore-openaire-open-mapping-registry",
+    "version": "1.0.0",
+    "source_snapshot_ref": "azure-restored-records-2026-07-14",
+    "audit_date": "2026-07-15",
+    "match_mode": "normalized-exact-only",
+    "normalization": {
+      "case": "unicode-casefold",
+      "whitespace": "strip-and-collapse",
+      "punctuation": "preserved",
+      "url_query_and_fragment": "preserved"
+    },
+    "approved_access_alias_count": 1,
+    "approved_license_alias_count": 34,
+    "approved_license_observed_records": 740112,
+    "preexisting_legacy_match_records": 57,
+    "newly_recognized_license_records": 740055,
+    "projected_not_evaluable_records_rescued": 740940,
+    "governance_values_are_mappings": false
+  },
+  "access_aliases": [
+    {
+      "source": "embargo",
+      "canonical_id": "embargoed",
+      "observed_records": 1855,
+      "current_not_evaluable_records_rescued": 885
+    }
+  ],
+  "license_aliases": [
+    {
+      "scheme": "creative-commons-label",
+      "source": "cc 0",
+      "canonical_id": "cc-zero",
+      "classification": "permissive",
+      "observed_records": 713304
+    },
+    {
+      "scheme": "spdx-url",
+      "source": "http://spdx.org/licenses/etalab-2.0.html#licensetext",
+      "canonical_id": "etalab-2.0",
+      "classification": "permissive",
+      "observed_records": 18419
+    },
+    {
+      "scheme": "uk-open-government-licence-url",
+      "source": "http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+      "canonical_id": "ogl-uk-3.0",
+      "classification": "permissive",
+      "observed_records": 2276
+    },
+    {
+      "scheme": "hal-licence-url",
+      "source": "http://hal.archives-ouvertes.fr/licences/etalab/",
+      "canonical_id": "etalab-2.0",
+      "classification": "permissive",
+      "observed_records": 1614
+    },
+    {
+      "scheme": "opensource-org-url",
+      "source": "https://opensource.org/licenses/mit",
+      "canonical_id": "mit",
+      "classification": "permissive",
+      "observed_records": 806
+    },
+    {
+      "scheme": "spdx-url",
+      "source": "https://spdx.org/licenses/cc-by-sa-4.0",
+      "canonical_id": "cc-by-sa-4.0",
+      "classification": "permissive",
+      "observed_records": 503
+    },
+    {
+      "scheme": "open-data-commons-url",
+      "source": "http://www.opendatacommons.org/licenses/odbl/1.0/",
+      "canonical_id": "odbl-1.0",
+      "classification": "permissive",
+      "observed_records": 424
+    },
+    {
+      "scheme": "spdx-url",
+      "source": "https://spdx.org/licenses/cc-by-4.0.json",
+      "canonical_id": "cc-by-4.0",
+      "classification": "permissive",
+      "observed_records": 343
+    },
+    {
+      "scheme": "uk-open-government-licence-url",
+      "source": "http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3",
+      "canonical_id": "ogl-uk-3.0",
+      "classification": "permissive",
+      "observed_records": 335
+    },
+    {
+      "scheme": "apache-url",
+      "source": "http://www.apache.org/licenses/license-2.0",
+      "canonical_id": "apache-2.0",
+      "classification": "permissive",
+      "observed_records": 258
+    },
+    {
+      "scheme": "gnu-url",
+      "source": "https://www.gnu.org/licenses/gpl-3.0-standalone.html",
+      "canonical_id": "gpl-3.0",
+      "classification": "permissive",
+      "observed_records": 241
+    },
+    {
+      "scheme": "opensource-org-url",
+      "source": "http://opensource.org/licenses/mit",
+      "canonical_id": "mit",
+      "classification": "permissive",
+      "observed_records": 179
+    },
+    {
+      "scheme": "open-data-commons-url",
+      "source": "http://opendatacommons.org/licenses/by/1-0",
+      "canonical_id": "odc-by-1.0",
+      "classification": "permissive",
+      "observed_records": 125
+    },
+    {
+      "scheme": "open-data-commons-url",
+      "source": "https://opendatacommons.org/licenses/by/1-0/",
+      "canonical_id": "odc-by-1.0",
+      "classification": "permissive",
+      "observed_records": 104
+    },
+    {
+      "scheme": "open-data-commons-url",
+      "source": "https://opendatacommons.org/licenses/pddl/1-0/",
+      "canonical_id": "pddl-1.0",
+      "classification": "permissive",
+      "observed_records": 103
+    },
+    {
+      "scheme": "gnu-url",
+      "source": "https://www.gnu.org/licenses/gpl-3.0.html",
+      "canonical_id": "gpl-3.0",
+      "classification": "permissive",
+      "observed_records": 91
+    },
+    {
+      "scheme": "open-data-commons-url",
+      "source": "http://opendatacommons.org/licenses/by/1-0/",
+      "canonical_id": "odc-by-1.0",
+      "classification": "permissive",
+      "observed_records": 89
+    },
+    {
+      "scheme": "canada-open-government-licence-url",
+      "source": "https://open.canada.ca/en/open-government-licence-canada",
+      "canonical_id": "ogl-canada",
+      "classification": "permissive",
+      "observed_records": 83
+    },
+    {
+      "scheme": "apache-url",
+      "source": "https://www.apache.org/licenses/license-2.0.html",
+      "canonical_id": "apache-2.0",
+      "classification": "permissive",
+      "observed_records": 80
+    },
+    {
+      "scheme": "open-data-commons-url",
+      "source": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "canonical_id": "odbl-1.0",
+      "classification": "permissive",
+      "observed_records": 77
+    },
+    {
+      "scheme": "opensource-org-url",
+      "source": "https://opensource.org/licenses/bsd-3-clause",
+      "canonical_id": "bsd-3-clause",
+      "classification": "permissive",
+      "observed_records": 76
+    },
+    {
+      "scheme": "open-data-commons-url",
+      "source": "https://opendatacommons.org/licenses/by/1.0",
+      "canonical_id": "odc-by-1.0",
+      "classification": "permissive",
+      "observed_records": 74
+    },
+    {
+      "scheme": "spdx-url",
+      "source": "https://spdx.org/licenses/cc-by-4.0",
+      "canonical_id": "cc-by-4.0",
+      "classification": "permissive",
+      "observed_records": 64
+    },
+    {
+      "scheme": "creative-commons-url",
+      "source": "http:/creativecommons.org/licenses/by/2.0/",
+      "canonical_id": "cc-by-2.0",
+      "classification": "permissive",
+      "observed_records": 57
+    },
+    {
+      "scheme": "gnu-url",
+      "source": "https://www.gnu.org/licenses/gpl-3.0.en.html",
+      "canonical_id": "gpl-3.0",
+      "classification": "permissive",
+      "observed_records": 57
+    },
+    {
+      "scheme": "open-data-commons-url",
+      "source": "https://opendatacommons.org/licenses/by/1.0/",
+      "canonical_id": "odc-by-1.0",
+      "classification": "permissive",
+      "observed_records": 56
+    },
+    {
+      "scheme": "open-data-commons-url",
+      "source": "https://opendatacommons.org/licenses/by/1.0/index.html",
+      "canonical_id": "odc-by-1.0",
+      "classification": "permissive",
+      "observed_records": 46
+    },
+    {
+      "scheme": "github-license-api",
+      "source": "https://api.github.com/licenses/cc0-1.0",
+      "canonical_id": "cc0-1.0",
+      "classification": "permissive",
+      "observed_records": 42
+    },
+    {
+      "scheme": "spdx-url",
+      "source": "https://spdx.org/licenses/cc-by-nc-sa-4.0",
+      "canonical_id": "cc-by-nc-sa-4.0",
+      "classification": "restrictive",
+      "observed_records": 36
+    },
+    {
+      "scheme": "github-license-api",
+      "source": "https://api.github.com/licenses/unlicense",
+      "canonical_id": "unlicense",
+      "classification": "permissive",
+      "observed_records": 34
+    },
+    {
+      "scheme": "open-data-commons-url",
+      "source": "https://opendatacommons.org/licenses/by/",
+      "canonical_id": "odc-by",
+      "classification": "permissive",
+      "observed_records": 34
+    },
+    {
+      "scheme": "open-data-commons-url",
+      "source": "http://opendatacommons.org/licenses/by/1.0",
+      "canonical_id": "odc-by-1.0",
+      "classification": "permissive",
+      "observed_records": 31
+    },
+    {
+      "scheme": "uk-open-government-licence-url",
+      "source": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+      "canonical_id": "ogl-uk-3.0",
+      "classification": "permissive",
+      "observed_records": 26
+    },
+    {
+      "scheme": "github-license-api",
+      "source": "https://api.github.com/licenses/agpl-3.0",
+      "canonical_id": "agpl-3.0",
+      "classification": "permissive",
+      "observed_records": 25
+    }
+  ],
+  "excluded_license_values": [
+    {
+      "source": "pdm",
+      "reason": "public-domain mark is a governance decision, not an approved data-license alias"
+    },
+    {
+      "source": "https://creativecommons.org/publicdomain/mark/1.0/deed.en",
+      "reason": "public-domain mark is a governance decision, not an approved data-license alias"
+    },
+    {
+      "source": "http://creativecommons.org/choose/mark/",
+      "reason": "public-domain mark is a governance decision, not an approved data-license alias"
+    },
+    {
+      "source": "https://creativecommons.org/publicdomain/mark/1.0",
+      "reason": "public-domain mark is a governance decision, not an approved data-license alias"
+    },
+    {
+      "source": "http://hal.archives-ouvertes.fr/licences/publicdomain/",
+      "reason": "public-domain status is a governance decision, not an approved data-license alias"
+    },
+    {
+      "source": "https://www.usa.gov/publicdomain/label/1.0/",
+      "reason": "public-domain status is a governance decision, not an approved data-license alias"
+    },
+    {
+      "source": "http://hal.archives-ouvertes.fr/licences/copyright/",
+      "reason": "copyright status is not an approved data-license alias"
+    },
+    {
+      "source": "https://www.rioxx.net/licenses/all-rights-reserved/",
+      "reason": "rights status is a governance decision, not an approved data-license alias"
+    },
+    {
+      "source": "rioxx all rights reserved",
+      "reason": "rights status is a governance decision, not an approved data-license alias"
+    },
+    {
+      "source": "http://www.rioxx.net/licenses/all-rights-reserved/",
+      "reason": "rights status is a governance decision, not an approved data-license alias"
+    },
+    {
+      "source": "http://rightsstatements.org/vocab/inc/1.0/",
+      "reason": "RightsStatements.org In Copyright is a rights statement, not a data license"
+    }
+  ]
+}

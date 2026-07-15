@@ -5,7 +5,10 @@ from pathlib import Path
 
 import pytest
 
+import scoring.normalized_production_snapshot as snapshot_module
 from scoring.normalized_production_snapshot import (
+    OPEN_MAPPING_REGISTRY_PATH,
+    OPEN_MAPPING_REGISTRY_SHA256,
     POLICY_PATH,
     POLICY_SHA256,
     PLEDGE_MAPPING_RECEIPT_PATH,
@@ -18,6 +21,7 @@ from scoring.normalized_production_snapshot import (
     STATUS_CODES,
     NormalizedRecordError,
     adapter_identity,
+    load_open_mapping_registry,
     load_source_audit,
     load_pledge_mapping_receipt,
     load_policy_manifest,
@@ -33,6 +37,15 @@ from scoring.normalized_production_snapshot import (
 
 FIXTURE_PATH = Path(__file__).parent / "fixtures" / "normalized_production_cases.json"
 CASES = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
+OPEN_MAPPING_FIXTURE_PATH = (
+    Path(__file__).parent / "fixtures" / "openaire_open_mapping_cases.json"
+)
+OPEN_MAPPING_CASES = json.loads(
+    OPEN_MAPPING_FIXTURE_PATH.read_text(encoding="utf-8")
+)
+OPEN_MAPPING_REGISTRY = json.loads(
+    OPEN_MAPPING_REGISTRY_PATH.read_text(encoding="utf-8")
+)
 
 
 def _states(result):
@@ -52,8 +65,11 @@ def test_source_and_policy_bytes_are_pinned():
         hashlib.sha256(PLEDGE_MAPPING_RECEIPT_PATH.read_bytes()).hexdigest()
         == PLEDGE_MAPPING_RECEIPT_SHA256
     )
+    assert hashlib.sha256(OPEN_MAPPING_REGISTRY_PATH.read_bytes()).hexdigest() == (
+        OPEN_MAPPING_REGISTRY_SHA256
+    )
     assert adapter_identity()["sha256"] == (
-        "171f4dda4ff6127d4617cadb253833d39019a1b3868072a8449be23da50d8d85"
+        "f9f2e23b6f98f5b782421756002fa3ecb8f3d9e3c7b2a40357d8ba4226f07604"
     )
     assert adapter_identity() == adapter_identity()
 
@@ -368,6 +384,185 @@ def test_public_access_and_us_public_domain_are_in_frozen_vocabularies():
     assert states["A2"] == "present"
     assert states["A3"] == "present"
     assert states["A4"] == "present"
+
+
+def test_openaire_open_mapping_registry_matches_the_audited_fixture():
+    registry = load_open_mapping_registry()
+    expected = OPEN_MAPPING_CASES["positive_registry"]
+    assert expected["filename"] == OPEN_MAPPING_REGISTRY_PATH.name
+    assert expected["sha256"] == OPEN_MAPPING_REGISTRY_SHA256
+    assert len(registry["access_aliases"]) == expected["access_alias_count"]
+    assert len(registry["license_aliases"]) == expected["license_alias_count"]
+    assert sum(
+        item["observed_records"] for item in registry["license_aliases"]
+    ) == expected["license_observed_records"]
+    assert (
+        expected["license_observed_records"]
+        - expected["preexisting_legacy_match_records"]
+        == expected["newly_recognized_license_records"]
+        == registry["registry_contract"]["newly_recognized_license_records"]
+    )
+    assert (
+        expected["newly_recognized_license_records"]
+        + registry["access_aliases"][0][
+            "current_not_evaluable_records_rescued"
+        ]
+        == expected["current_not_evaluable_records_rescued"]
+        == registry["registry_contract"][
+            "projected_not_evaluable_records_rescued"
+        ]
+    )
+    assert registry["registry_contract"]["match_mode"] == "normalized-exact-only"
+    assert registry["registry_contract"]["governance_values_are_mappings"] is False
+
+
+@pytest.mark.parametrize(
+    "alias",
+    OPEN_MAPPING_REGISTRY["license_aliases"],
+    ids=[
+        f"{index:02d}-{alias['scheme']}"
+        for index, alias in enumerate(OPEN_MAPPING_REGISTRY["license_aliases"], 1)
+    ],
+)
+def test_every_audited_openaire_license_alias_scores_through_public_api(alias):
+    record = {
+        "id": f"openaire-open-mapping-{alias['observed_records']}",
+        "repository": "openaire",
+        "license_tag": alias["source"],
+    }
+    result, row = score_normalized_record(record, "openaire")
+    signals = {signal["id"]: signal for signal in result["signals"]}
+    assert signals["A2"]["state"] == "present"
+    assert signals["A3"]["state"] == (
+        "present" if alias["classification"] == "permissive" else "absent"
+    )
+    assert alias["canonical_id"] in signals["A2"]["evidence"][0]["note"]
+    assert alias["canonical_id"] in signals["A3"]["evidence"][0]["note"]
+    assert signals["A1"]["state"] == "source_missing"
+    assert signals["A4"]["state"] == "source_missing"
+    assert row["status"] == STATUS_CODES["scored"]
+    assert row["share_score"] == (
+        8.0 if alias["classification"] == "permissive" else 4.0
+    )
+
+
+def test_openaire_embargo_alias_is_declared_but_not_inactive():
+    record = {
+        "id": "openaire-embargo-alias",
+        "repository": "openaire",
+        "access_right": "embargo",
+    }
+    result, row = score_normalized_record(record, "openaire")
+    states = _states(result)
+    assert states["A1"] == "present"
+    assert states["A4"] == "absent"
+    assert states["A2"] == "source_missing"
+    assert states["A3"] == "source_missing"
+    assert row["status"] == STATUS_CODES["scored"]
+    assert row["share_score"] == 4.0
+
+
+def test_exact_registry_normalization_changes_only_case_and_whitespace():
+    record = {
+        "id": "openaire-normalized-exact-alias",
+        "repository": "openaire",
+        "access_right": "  EMBARGO  ",
+        "license_tag": "  CC   0  ",
+    }
+    result, _ = score_normalized_record(record, "openaire")
+    states = _states(result)
+    assert states["A1"] == "present"
+    assert states["A2"] == "present"
+    assert states["A3"] == "present"
+    assert states["A4"] == "absent"
+
+
+@pytest.mark.parametrize(
+    "case",
+    OPEN_MAPPING_CASES["license_near_misses"],
+    ids=[case["scheme"] for case in OPEN_MAPPING_CASES["license_near_misses"]],
+)
+def test_openaire_license_near_misses_remain_not_evaluable(case):
+    record = {
+        "id": f"openaire-near-miss-{case['scheme']}",
+        "repository": "openaire",
+        "license_tag": case["value"],
+    }
+    result, row = score_normalized_record(record, "openaire")
+    states = _states(result)
+    assert states["A2"] == "not_evaluable"
+    assert states["A3"] == "not_evaluable"
+    assert row["status"] == STATUS_CODES["not_evaluable"]
+    assert row["share_score"] == 0.0
+
+
+@pytest.mark.parametrize("value", OPEN_MAPPING_CASES["access_near_misses"])
+def test_openaire_access_near_misses_remain_not_evaluable(value):
+    record = {
+        "id": "openaire-access-near-miss",
+        "repository": "openaire",
+        "access_right": value,
+    }
+    result, row = score_normalized_record(record, "openaire")
+    states = _states(result)
+    assert states["A1"] == "not_evaluable"
+    assert states["A4"] == "not_evaluable"
+    assert row["status"] == STATUS_CODES["not_evaluable"]
+
+
+@pytest.mark.parametrize(
+    "excluded",
+    OPEN_MAPPING_REGISTRY["excluded_license_values"],
+    ids=[item["source"] for item in OPEN_MAPPING_REGISTRY["excluded_license_values"]],
+)
+def test_governance_and_rights_values_remain_not_evaluable(excluded):
+    record = {
+        "id": "openaire-governance-exclusion",
+        "repository": "openaire",
+        "license_tag": excluded["source"],
+    }
+    result, row = score_normalized_record(record, "openaire")
+    states = _states(result)
+    assert states["A2"] == "not_evaluable"
+    assert states["A3"] == "not_evaluable"
+    assert row["status"] == STATUS_CODES["not_evaluable"]
+
+
+def test_registry_canonical_ids_are_not_implicit_extra_source_aliases():
+    record = {
+        "id": "openaire-canonical-id-not-source-alias",
+        "repository": "openaire",
+        "license_tag": "etalab-2.0",
+    }
+    result, _ = score_normalized_record(record, "openaire")
+    assert _states(result)["A2"] == "not_evaluable"
+
+
+def test_openaire_registry_does_not_change_other_repository_adapters(monkeypatch):
+    def fail_if_registry_is_consulted():
+        raise AssertionError("non-OpenAIRE adapter consulted the OpenAIRE registry")
+
+    monkeypatch.setattr(
+        snapshot_module,
+        "_open_mapping_access_aliases",
+        fail_if_registry_is_consulted,
+    )
+    monkeypatch.setattr(
+        snapshot_module,
+        "_open_mapping_license_aliases",
+        fail_if_registry_is_consulted,
+    )
+    monkeypatch.setattr(
+        snapshot_module,
+        "_open_mapping_excluded_license_values",
+        fail_if_registry_is_consulted,
+    )
+    record = copy.deepcopy(CASES["nasa"]["positive"])
+    record["license_tag"] = "http://spdx.org/licenses/etalab-2.0.html#licensetext"
+    result, _ = score_normalized_record(record, "nasa")
+    states = _states(result)
+    assert states["A2"] == "not_evaluable"
+    assert states["A3"] == "not_evaluable"
 
 
 def test_generic_file_booleans_do_not_create_zenodo_file_evidence():

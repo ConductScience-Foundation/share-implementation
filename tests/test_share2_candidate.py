@@ -115,7 +115,7 @@ def test_result_is_deterministic_json_and_does_not_mutate_input():
     assert first["rubric"]["version"] == "2.0.0-beta.1"
     assert first["producer"] == {
         "name": "share-implementation",
-        "version": "0.3.0",
+        "version": "0.4.0",
     }
     assert first["score_kind"] == "share_2_candidate"
     assert first["rubric"]["adopted"] is False
