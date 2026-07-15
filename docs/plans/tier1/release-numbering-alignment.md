@@ -35,6 +35,24 @@ release now numbered **0.3.0**.
 - **Coordinator (me):** STATUS.md tracks both lanes; signal Agent 0 when the
   Executor's `0.3.0` artifacts + release-config reconcile for all 11 repos.
 
+## 0.3.0 has its OWN eligibility manifest (CORRECTION 2026-07-15)
+
+`0.3.0` native scores a **freshly API-harvested cohort**, which does NOT equal the
+frozen normalized-snapshot eligibility (`76,402,788`) that `0.1.0`/`0.2.0` use.
+Repo counts differ legitimately: SRA 688,060 (vs 644,492 — biosample vs
+BioProject universe), Dryad 71,429 distinct datasets (vs 108,768 counting
+versions), CT 594,066 (vs 570,636), NASA 36,033 (vs 27,051), Zenodo 1,328,100.
+
+**Therefore:**
+- `0.3.0` release-config `source.eligible_record_count` = **sum of the rich-harvest
+  cohort** (each repo's distinct snapshot rows), NOT 76,402,788.
+- Dedup means **distinct `record_id` within a snapshot only**. Do NOT trim repos
+  down to the frozen production counts — that was an incorrect earlier instruction.
+- Each repo reconciles `eligible = scored + unsupported + not_evaluable + failed`
+  against ITS OWN rich snapshot count. The compose already does this correctly.
+- `source.kind = rich re-harvest` and its own source-snapshot manifest hashes make
+  `0.3.0` a distinct, self-consistent release from Agent 0's `0.2.0`.
+
 ## Unchanged
 Rubric stays frozen `2.0.0-beta.1` for every release. `0.1.0`/`0.2.0` are never
 rewritten. Agent 6 verdicts (drop OpenAIRE S3/S1/E4; Zenodo keyword/author/date
