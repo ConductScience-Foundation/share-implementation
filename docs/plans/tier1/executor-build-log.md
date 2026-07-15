@@ -3,7 +3,12 @@
 Owner: Executor. Progress on `executor-agent.md` task items. Coordinator owns
 `STATUS.md`; this file is the Executor's own commit-visible log.
 
-## Item 1 — per-record `record-scores-csv-v1` artifacts — IN PROGRESS
+## Item 1 — per-record `record-scores-csv-v1` artifacts — DONE (ready repos)
+
+All 5 ready per-record repos scored + validated: **74,856,227 scored rows**
+(73,443,566 + 1,328,100 + 36,033 + 1,818 + 46,710), 0 not_evaluable, 0 failed,
+0 dead-letter — matches `STATUS.md` ready-total exactly. GEO/CT/Dryad/SRA fold
+in under item #3 when the Coordinator signals their receipts.
 
 `scoring/tier1_score.py`. Reuses the frozen emitter primitives verbatim so the
 artifacts stay load-compatible with the production sidecar tables:
@@ -35,9 +40,9 @@ Output: `misc/share2-tier1/scores/<repo>/<repo>-shard-*.csv` + one
 | Zenodo | 1,328,100 | 8 | all scored | 0 | complete harvest → evaluable_absent |
 | OpenNeuro | 1,818 | 2 | all scored | 1,167 | canonical |
 | EDI | 46,710 | 4 | all scored | 0 | pre-scored flag path (complete EML) |
-| OpenAIRE | 73.4M | 64 | running | — | Agent-6 set {S4,H5,A1,A2,A3,A5} |
+| OpenAIRE | 73,443,566 | 64 | all scored | 71,899,034 | Agent-6 set {S4,H5,A1,A2,A3,A5}; mean ~6.7 |
 
-All 4 finished repos (1,412,661 rows) pass every backend invariant: header ==
+All 5 finished repos (74,856,227 rows) pass every backend invariant: header ==
 `CSV_FIELDS`, mask nesting, `total == 4·popcount(passed)`, bucket sums,
 `sha256(id) mod N` shard membership, deterministic `score_digest`, per-shard
 sha256 parity, unique ids, and `input == scored+unsup+not_eval+failed+dead`.
