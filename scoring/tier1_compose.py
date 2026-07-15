@@ -35,14 +35,16 @@ def evaluable_expr(col):
 def score_openaire(path):
     c = duckdb.connect(path, read_only=True)
     n = c.execute("SELECT COUNT(*) FROM records").fetchone()[0]
-    # Agent-6 audited: S3 has_contributors & H5 has_descriptions are observed for
-    # ALL records (false = reliably absent) -> evaluable for every record ->
-    # every record is scored. S4 true-only (false ambiguous). A1/A2/A3 nullable.
-    # S1/E4 dropped (importer defaults). A5 = real format content.
-    evaluable_any = """(has_descriptions IS NOT NULL OR has_contributors IS NOT NULL)"""
+    # Agent-6 FINAL audit: H5 has_descriptions observed for ALL records
+    # (P(present|false)=0 -> false=evaluable_absent) -> every record evaluable
+    # -> scored. S4 has_subjects supported (false=evaluable_absent, don't credit
+    # FOS). S3 has_contributors DROPPED (importer mismap: tracks authors not
+    # contributors, 81% of TRUEs have no Graph contributor). S1/E4/R2 importer
+    # defaults. A1/A2/A3 nullable = source_missing. A5 = real format content.
+    evaluable_any = """(has_descriptions IS NOT NULL)"""  # H5 determinable for every record
     scored = c.execute(f"SELECT COUNT(*) FROM records WHERE {evaluable_any}").fetchone()[0]
     # positive-evidence (documentation-quality) view, for context only
-    pos = """(has_descriptions OR has_contributors OR has_subjects
+    pos = """(has_descriptions OR has_subjects
       OR best_access_right_label IS NOT NULL
       OR (license IS NOT NULL AND license<>'')
       OR (formats IS NOT NULL AND formats<>'null' AND formats<>'[]'))"""
@@ -50,7 +52,7 @@ def score_openaire(path):
     c.close()
     return {"eligible": n, "scored": scored, "not_evaluable": n - scored,
             "unsupported": 0, "failed": 0, "positive_evidence": pos_n,
-            "supported": ["S3", "S4", "H5", "A1", "A2", "A3", "A5"]}
+            "supported": ["S4", "H5", "A1", "A2", "A3", "A5"]}
 
 def score_zenodo(path):
     c = duckdb.connect(path, read_only=True)

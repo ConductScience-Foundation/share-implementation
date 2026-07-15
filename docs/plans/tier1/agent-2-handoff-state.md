@@ -40,8 +40,10 @@ start productively. Coordinator (separate session) owns the compose loop + STATU
 
 ## Gotchas the audit already settled (obey exactly)
 
-- **OpenAIRE:** supported = S3, S4, H5, A1, A2, A3, A5. DROP S1 (`has_geoLocations`)
-  and E4 (`has_version`) — importer defaults. Null access/license = `source_missing`,
+- **OpenAIRE:** supported = **S4, H5, A1, A2, A3, A5** (ceiling 24). DROP **S3**
+  (`has_contributors` — Agent 6 FINAL: importer mismap, tracks authors not
+  contributors), S1 (`has_geoLocations`) and E4 (`has_version`) — importer defaults.
+  S4: don't credit machine FOS/SDG subjects. Null access/license = `source_missing`,
   never "closed".
 - **Zenodo:** S4 from raw `keywords` (NOT the `subjects` boolean); S3 from raw
   `authors` (NOT `contributors` boolean); S2 from `dates` (NOT `publication_date`).
