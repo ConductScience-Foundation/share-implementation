@@ -92,15 +92,29 @@ rows = []
 for rf in sorted(glob.glob(os.path.join(REG, "*.source.json"))):
     r = json.load(open(rf, encoding="utf-8"))
     label = r["repo_label"]; repo = r["repo"]; path = r["snapshot_path"]
-    if not os.path.exists(path):
-        rows.append((label, {"error": "snapshot missing", "eligible": r.get("prod_target", 0)})); continue
+    captured = r.get("captured_signals", [])
+    tgt = r.get("prod_target", 0)
+    if not path or not os.path.exists(path):
+        if path is None and not [s for s in captured if s not in R_SIGNALS]:
+            # unsupported repo, no snapshot (figshare/osf): all records unsupported
+            rows.append((label, {"eligible": tgt, "scored": 0, "not_evaluable": 0,
+                                  "unsupported": tgt, "failed": 0, "supported": [],
+                                  "prod_target": tgt})); continue
+        rows.append((label, {"error": "snapshot missing", "eligible": tgt})); continue
     try:
         if repo == "openaire":
             cov = score_openaire(path)
         elif repo == "zenodo":
             cov = score_zenodo(path)
+        elif repo == "edi":
+            # pre-scored binary flags over complete EML metadata: every record evaluable
+            cc = duckdb.connect(path, read_only=True)
+            n = cc.execute("SELECT COUNT(*) FROM share_evidence").fetchone()[0]
+            cc.close()
+            cov = {"eligible": n, "scored": n, "not_evaluable": 0, "unsupported": 0,
+                   "failed": 0, "supported": [s for s in captured if s not in R_SIGNALS]}
         else:
-            cov = score_canonical(path, r.get("table", "share_evidence"), r.get("captured_signals", []))
+            cov = score_canonical(path, r.get("table", "share_evidence"), captured)
     except duckdb.IOException:
         rows.append((label, {"error": "harvesting (file locked)", "eligible": r.get("prod_target", 0)})); continue
     except Exception as e:
