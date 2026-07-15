@@ -66,4 +66,15 @@ list should be corrected to match (count math unchanged). CONFIRMED: the
 `openaire.source.json` receipt was updated to `captured_signals:
 [S4,H5,A1,A2,A3,A5]`, which now agrees with this scorer and Agent 6.
 
-## Items 2-4 — pledges v2, fold CT/GEO/SRA/Dryad, package 0.2.0 — NOT STARTED
+## RENUMBER (a0e1227): "0.2.0" → **0.3.0 "native"**, R release → 0.4.0
+Agent 0 owns 0.2.0 (normalized). ONE publish path: Executor emits per-record
+`record-scores-csv-v1` to Agent 0's result contract `share-score-result-1.0.0`
+(sha `15511852…`, which this emitter already uses) + a `0.3.0` release-config
+(`source.kind = rich re-harvest`) into Agent 0's `share2_release_orchestrator.py`.
+- Current artifacts carry `score_run_id = tier1-0.2.0-<repo>` — a DRAFT label.
+  They prove the pipeline and reconcile; final artifacts regenerate (minutes)
+  with Agent 0's `0.3.0` score_run_id scheme at packaging. `score_run_id` is an
+  input to every `score_digest`, so it is fixed only once Agent 0's release-config
+  contract is known (not on disk locally — handoff dependency).
+
+## Items 2-4 — pledges v2, fold CT/GEO/SRA/Dryad, package 0.3.0 — NOT STARTED
