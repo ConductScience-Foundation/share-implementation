@@ -1,0 +1,167 @@
+{
+  "pledge_supported_sets": {
+    "rubric_version": "2.0.0-beta.1",
+    "release": "0.3.0-native",
+    "source_kind": "rich re-harvest",
+    "R_status": "unsupported (decoupled to 0.4.0)",
+    "note": "supported = signals the Tier-1 scorer can mark present; ceiling = supported_count*4. OpenAIRE S1/S3/E4 are not_evaluable (Agent 6), excluded from ceiling.",
+    "repos": [
+      {
+        "repo": "edi",
+        "repo_label": "edi",
+        "supported": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5",
+          "H1",
+          "H2",
+          "H3",
+          "H4",
+          "H5",
+          "A1",
+          "A2",
+          "A3",
+          "A5",
+          "E2",
+          "E3",
+          "E4"
+        ],
+        "supported_count": 17,
+        "ceiling": 68,
+        "ceiling_verified": true,
+        "snapshot_present": true,
+        "R_decoupled": true,
+        "prod_target": 46710
+      },
+      {
+        "repo": "figshare",
+        "repo_label": "Figshare",
+        "supported": [],
+        "supported_count": 0,
+        "ceiling": 0,
+        "ceiling_verified": true,
+        "snapshot_present": false,
+        "R_decoupled": true,
+        "prod_target": 63
+      },
+      {
+        "repo": "geo",
+        "repo_label": "geo",
+        "supported": [
+          "S2",
+          "S4",
+          "H4",
+          "H5",
+          "A5",
+          "E1",
+          "E2"
+        ],
+        "supported_count": 7,
+        "ceiling": 28,
+        "ceiling_verified": true,
+        "snapshot_present": true,
+        "R_decoupled": true,
+        "prod_target": 273676
+      },
+      {
+        "repo": "nasa",
+        "repo_label": "nasa",
+        "supported": [
+          "S1",
+          "S4",
+          "H5",
+          "A1",
+          "A2",
+          "A3",
+          "A5"
+        ],
+        "supported_count": 7,
+        "ceiling": 28,
+        "ceiling_verified": true,
+        "snapshot_present": true,
+        "R_decoupled": true,
+        "prod_target": 27051
+      },
+      {
+        "repo": "openaire",
+        "repo_label": "openaire",
+        "supported": [
+          "S4",
+          "H5",
+          "A1",
+          "A2",
+          "A3",
+          "A5"
+        ],
+        "supported_count": 6,
+        "ceiling": 24,
+        "ceiling_verified": true,
+        "snapshot_present": true,
+        "R_decoupled": true,
+        "prod_target": 73442068
+      },
+      {
+        "repo": "openneuro",
+        "repo_label": "OpenNeuro",
+        "supported": [
+          "S3",
+          "S4",
+          "S5",
+          "H1",
+          "H5",
+          "A1",
+          "A2",
+          "A3",
+          "E1",
+          "E3",
+          "E5"
+        ],
+        "supported_count": 11,
+        "ceiling": 44,
+        "ceiling_verified": true,
+        "snapshot_present": true,
+        "R_decoupled": true,
+        "prod_target": 1873
+      },
+      {
+        "repo": "osf",
+        "repo_label": "OSF",
+        "supported": [],
+        "supported_count": 0,
+        "ceiling": 0,
+        "ceiling_verified": true,
+        "snapshot_present": false,
+        "R_decoupled": true,
+        "prod_target": 1
+      },
+      {
+        "repo": "zenodo",
+        "repo_label": "zenodo",
+        "supported": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "H1",
+          "H4",
+          "H5",
+          "A1",
+          "A2",
+          "A3",
+          "E1",
+          "E2",
+          "E3",
+          "E4"
+        ],
+        "supported_count": 14,
+        "ceiling": 56,
+        "ceiling_verified": true,
+        "snapshot_present": true,
+        "R_decoupled": true,
+        "prod_target": 1287450
+      }
+    ]
+  }
+}
