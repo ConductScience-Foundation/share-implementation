@@ -2,18 +2,21 @@
 
 Reference scoring code and reproducibility artifacts for the SHARE framework.
 
-- Component version: `0.4.0`
+- Component version: `0.5.0`
 - Result contract: `1.0.0`
 - Candidate rubric: `2.0.0-beta.1`
 - Candidate status: validated candidate, not adopted, not live
 
-This repository now keeps three paths deliberately separate:
+This repository now keeps four paths deliberately separate:
 
 1. `scoring/share2_candidate.py` is the opt-in aggregator for the exact SHARE `2.0.0-beta.1` contract. It scores caller-supplied terminal signal decisions and does not claim to derive them from repository records.
 2. `scoring/normalized_production_snapshot.py` is the conservative adapter for
    the restored, flattened ShareScore `records` table. It awards only signals
    the pinned repository policy can still prove.
-3. `scoring/rescore_unified.py` is the historical inline-mapping prototype. Its filenames and numerical artifacts are preserved for reproducibility, but it is not the SHARE 2.0 candidate scorer.
+3. `scoring/tier1_score.py` is the repository-native rich re-harvest scorer
+   used to compose ShareScore score release `0.3.0` over the frozen production
+   universe. It is separate from the normalized adapter.
+4. `scoring/rescore_unified.py` is the historical inline-mapping prototype. Its filenames and numerical artifacts are preserved for reproducibility, but it is not the SHARE 2.0 candidate scorer.
 
 ## Repository ecosystem
 
@@ -184,9 +187,60 @@ The vendored contract is the canonical machine-readable rendering of the frozen 
 
 Upstream source branch: https://github.com/ShuhanCS/sharescore/tree/codex/share2-founding-validation
 
+## Rich re-harvest release adapter
+
+Component `0.5.0` adds the native Tier-1 scoring path used by ShareScore score
+release `0.3.0`. Eligibility remains the exact 76,402,788-record production
+universe; richer or larger repository harvests supply evidence but never add
+eligible records. Every output stays keyed by exact production `records.id`
+and retains the repository-specific native `source_record_key`.
+
+The release identities are frozen in three contracts:
+
+| Contract | Version | SHA-256 |
+| --- | --- | --- |
+| Rich source schema | `1.0.0` | `a1ad33fbe4f6e87c18fb408dc3f800250168c09fac392a85280844eb92af955f` |
+| Rich scoring policies | `1.0.0` | `f81bfd723ec769aa52054d7df30df84e3d9412dec1326ecd60b59bdad8578e72` |
+| Rich source and join audit | `1.0.0` | `5138df7fd94c124b34de37c67c4caf8f181b6aecc6d9c99d55c4693ce3e97bd6` |
+
+The final production LEFT JOIN has this terminal disposition:
+
+| Disposition | Records |
+| --- | ---: |
+| Scored from matched rich evidence | 76,401,346 |
+| Unsupported because no repository policy exists | 64 |
+| Unsupported because the exact native key is absent from the rich harvest | 1,378 |
+| Not evaluable | 0 |
+| Failed | 0 |
+| Total | 76,402,788 |
+
+The 1,378 absent-native-key records are explicit tombstones: they receive
+score zero, backend status `2` (`unsupported`), and zero supported, evaluable,
+passed, source-missing, and failed masks. This preserves coverage without
+inventing evidence or describing an evaluation that never occurred. The exact
+distribution is SRA 782, ClinicalTrials.gov 8, GEO 43, Dryad 60, NASA 186,
+and OpenNeuro 299. Figshare's 63 records and OSF's one record are the 64
+repository-level unsupported rows.
+
+Repository mappings stay fixed-denominator and provenance-aware. OpenAIRE,
+Zenodo, and EDI use audited source-specific state builders; SRA,
+ClinicalTrials.gov, GEO, Dryad, NASA, and OpenNeuro use the canonical rich
+presence projection. R1-R5 remain unsupported in this release. Outcomes are
+reportable but never scored.
+
+The implementation entry points are:
+
+- `scoring/tier1_score.py`: rich source rows to canonical terminal states and
+  backend-compatible score rows;
+- `scoring/tier1_emit_modela.py`: production-ID join and deterministic shard
+  emission;
+- `scoring/tier1_validate.py`: mask, score, digest, partition, and result-
+  contract validation; and
+- `scoring/tier1_compose.py`: audited coverage composition.
+
 ## Normalized production adapter
 
-Component `0.4.0` includes a deterministic adapter for a restored PostgreSQL
+Component `0.4.0` introduced a deterministic adapter for a restored PostgreSQL
 `records` export. Its source and policy identities are pinned:
 
 | Contract | Version | SHA-256 |
@@ -197,7 +251,7 @@ Component `0.4.0` includes a deterministic adapter for a restored PostgreSQL
 | Pledge mapping receipt | `1.0.0` | `5f5d759342b3b7d3b5a390aaabc3b714a84e077660961a558425b9f9dea246dc` |
 | OpenAIRE exact open-mapping registry | `1.0.0` | `e3eaae114b03d5235734c2b30facc4ca417949b5f1dce59f8b7d4a36e79da348` |
 | Deterministic adapter identity | `1.1.0` | `f9f2e23b6f98f5b782421756002fa3ecb8f3d9e3c7b2a40357d8ba4226f07604` |
-| Deterministic scorer identity | `0.4.0` | `5515cfcb5d3447c0a6e7198c03ab16e056908265c0139496466e69895a90add4` |
+| Deterministic scorer identity | `0.5.0` | `a237b3b5d76d709e009adbbcf0f845bff5f82f74687cf4ebbe43fb4643105ca7` |
 
 The source row must retain `records.id` and `records.repository`. Database `id`
 is used verbatim as both backend `record_id` and `source_record_key`; DOI,
@@ -381,6 +435,9 @@ contracts/
   normalized-production-snapshot-1.0.0.json # Restored records export schema
   normalized-production-source-audit-1.0.0.json # Transport/numeric preflight
   normalized-production-policies-1.0.0.json # Per-repository evidence rules
+  rich-reharvest-snapshot-1.0.0.json # Native release projection schema
+  rich-reharvest-policies-1.0.0.json # Native repository scoring rules
+  rich-reharvest-source-audit-1.0.0.json # Frozen universe and join disposition
   openaire-open-mapping-registry-1.0.0.json # Exact audited OpenAIRE aliases
   share-pledge-mapping-receipt-1.0.0.json # Frozen pledge parity projection
 scoring/
@@ -389,6 +446,10 @@ scoring/
   normalized_production_snapshot.py # Conservative record adapter and masks
   score_production_snapshot.py      # Streaming backend CSV shard runner
   shard_production_snapshot.py      # raw psql JSONL to bounded hash shards
+  tier1_score.py                    # Native rich-reharvest state builders
+  tier1_emit_modela.py              # Production-ID join and shard emission
+  tier1_validate.py                 # Native artifact integrity validation
+  tier1_compose.py                  # Native coverage composition
   rescore_unified.py              # Historical inline-mapping prototype
 tests/
   fixtures/                       # Cross-repository contract-parity cases

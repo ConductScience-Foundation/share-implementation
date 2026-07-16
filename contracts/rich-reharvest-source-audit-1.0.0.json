@@ -1,0 +1,210 @@
+{
+  "audit_contract": {
+    "name": "sharescore-rich-reharvest-source-audit",
+    "version": "1.0.0",
+    "component_version": "0.5.0",
+    "score_release_version": "0.3.0",
+    "rubric_version": "2.0.0-beta.1",
+    "source_snapshot_ref": "sharescore-rich-reharvest-20260715",
+    "eligibility_snapshot_ref": "sharescore-production-snapshot-20260714",
+    "observed_at": "2026-07-16"
+  },
+  "production_universe": {
+    "record_count": 76402788,
+    "repository_count": 11,
+    "identity_field": "exact production records.id",
+    "loader_rekeys": false,
+    "crosswalk_contract": {
+      "name": "sharescore-production-record-crosswalk",
+      "version": "1.0.0"
+    },
+    "crosswalk_artifact": {
+      "name": "sharescore-production-record-crosswalk-1.0.0.csv.zst",
+      "format": "csv-v1",
+      "compression": "zstd-concatenated-frames-v1",
+      "byte_count": 1852526141,
+      "row_count": 76402788,
+      "sha256": "31087701e09655d95c2537ebcb406ed9b18d7e417b78e9e073ed4af4c847f9ba"
+    },
+    "crosswalk_source_manifest": {
+      "byte_count": 461211,
+      "sha256": "1ee1c3a7c428bb71bc93d69b7a76be64f97fdc32f7a352337e8b51f397b0230c"
+    },
+    "record_id_identity": {
+      "algorithm": "sha256-canonical-partition-sequence-v1",
+      "sha256": "6bb927fed936a53d3207bdac459208940f53b1de3ead0010073967cb99ef0034"
+    },
+    "openaire_native_key_proof": {
+      "name": "sharescore-production-openaire-native-key-supplement",
+      "version": "1.0.0",
+      "byte_count": 19487,
+      "sha256": "24f2eb0717988b4a7e41cfb92d4adeab19abbebd908c722eb4e4ded4a399f21b"
+    }
+  },
+  "join_policy": {
+    "type": "production-left-join-rich",
+    "eligibility_side": "The frozen production universe is authoritative; a changing repository harvest never adds or removes eligible production IDs.",
+    "identity_guard": "Every join includes the exact repository label and repository-specific native key.",
+    "matched_disposition": "A matched rich row is evaluated only by the repository policy frozen in rich-reharvest-policies-1.0.0.json.",
+    "native_key_absent_disposition": "Retain the production row as unsupported with status code 2, score zero, and all five signal masks equal to zero. Do not infer absent evidence, fabricate a score, or report a failed evaluation.",
+    "repository_unsupported_disposition": "Retain Figshare and OSF production rows as unsupported with status code 2, score zero, and all five signal masks equal to zero.",
+    "final_not_evaluable_count": 0,
+    "final_failed_count": 0
+  },
+  "scoring_disposition": {
+    "eligible": 76402788,
+    "scored": 76401346,
+    "unsupported": 1442,
+    "unsupported_repository_level": 64,
+    "unsupported_native_key_absent": 1378,
+    "not_evaluable": 0,
+    "failed": 0,
+    "coverage_equation": "eligible = scored + unsupported + not_evaluable + failed",
+    "coverage_total": 76402788,
+    "valid": true
+  },
+  "repositories": [
+    {
+      "database_label": "openaire",
+      "adapter_repository_id": "openaire",
+      "eligible": 73442068,
+      "scored": 73442068,
+      "unsupported_repository_level": 0,
+      "unsupported_native_key_absent": 0,
+      "not_evaluable": 0,
+      "failed": 0,
+      "record_id_set_sha256": "dde237ddefc4c99874dd4fc4d5356957954f5e243b1e24f29afdb1e7ff4d68c4",
+      "source_record_key_rule": "openaire-full-key-exact-v1"
+    },
+    {
+      "database_label": "zenodo",
+      "adapter_repository_id": "zenodo",
+      "eligible": 1287450,
+      "scored": 1287450,
+      "unsupported_repository_level": 0,
+      "unsupported_native_key_absent": 0,
+      "not_evaluable": 0,
+      "failed": 0,
+      "record_id_set_sha256": "5fa3ae94777ee79439fe9baec66befcee4281f4885ada4797369b4fea5904ac0",
+      "source_record_key_rule": "doi-exact-v1"
+    },
+    {
+      "database_label": "sra",
+      "adapter_repository_id": "sra",
+      "eligible": 644492,
+      "scored": 643710,
+      "unsupported_repository_level": 0,
+      "unsupported_native_key_absent": 782,
+      "not_evaluable": 0,
+      "failed": 0,
+      "record_id_set_sha256": "960800f3c5b066f73898898a049b62d514f282c723a3d1d454a74df4f11e3916",
+      "source_record_key_rule": "sra-production-id-prefix-v1"
+    },
+    {
+      "database_label": "ClinicalTrials.gov",
+      "adapter_repository_id": "clinicaltrials",
+      "eligible": 570636,
+      "scored": 570628,
+      "unsupported_repository_level": 0,
+      "unsupported_native_key_absent": 8,
+      "not_evaluable": 0,
+      "failed": 0,
+      "record_id_set_sha256": "72bb96c5b6f412b9fb58784105c207314b81f40f2aca52e6dd49290bc726c329",
+      "source_record_key_rule": "clinicaltrials-doi-prefix-v1"
+    },
+    {
+      "database_label": "geo",
+      "adapter_repository_id": "geo",
+      "eligible": 273676,
+      "scored": 273633,
+      "unsupported_repository_level": 0,
+      "unsupported_native_key_absent": 43,
+      "not_evaluable": 0,
+      "failed": 0,
+      "record_id_set_sha256": "f728d79c69552ede59b7fb0bee0deabbb02e9847044cab90fdc972545c52d6cc",
+      "source_record_key_rule": "geo-doi-prefix-v1"
+    },
+    {
+      "database_label": "dryad",
+      "adapter_repository_id": "dryad",
+      "eligible": 108768,
+      "scored": 108708,
+      "unsupported_repository_level": 0,
+      "unsupported_native_key_absent": 60,
+      "not_evaluable": 0,
+      "failed": 0,
+      "record_id_set_sha256": "171994d9c1fcca413b031f24fbe24f1f334a5db15ee1987da9af66eb6489a18d",
+      "source_record_key_rule": "doi-exact-v1"
+    },
+    {
+      "database_label": "edi",
+      "adapter_repository_id": "edi",
+      "eligible": 46710,
+      "scored": 46710,
+      "unsupported_repository_level": 0,
+      "unsupported_native_key_absent": 0,
+      "not_evaluable": 0,
+      "failed": 0,
+      "record_id_set_sha256": "331cb3ba9ef79a43d37e36e39f5c8576e76f1ebb655e6dffb9e18aad8045726c",
+      "source_record_key_rule": "doi-exact-v1"
+    },
+    {
+      "database_label": "nasa",
+      "adapter_repository_id": "nasa",
+      "eligible": 27051,
+      "scored": 26865,
+      "unsupported_repository_level": 0,
+      "unsupported_native_key_absent": 186,
+      "not_evaluable": 0,
+      "failed": 0,
+      "record_id_set_sha256": "3c4aeaa5c1e7b6894a35aee60982b435ffbe89d3e88d79a2722ae4522835d29b",
+      "source_record_key_rule": "nasa-production-id-prefix-v1"
+    },
+    {
+      "database_label": "OpenNeuro",
+      "adapter_repository_id": "openneuro",
+      "eligible": 1873,
+      "scored": 1574,
+      "unsupported_repository_level": 0,
+      "unsupported_native_key_absent": 299,
+      "not_evaluable": 0,
+      "failed": 0,
+      "record_id_set_sha256": "98c239ed11a6bcf2bd300cf046dfbf6fce04cbefeff12aed692128282174d273",
+      "source_record_key_rule": "doi-exact-v1"
+    },
+    {
+      "database_label": "Figshare",
+      "adapter_repository_id": "figshare",
+      "eligible": 63,
+      "scored": 0,
+      "unsupported_repository_level": 63,
+      "unsupported_native_key_absent": 0,
+      "not_evaluable": 0,
+      "failed": 0,
+      "record_id_set_sha256": "876581b46671a655010f9f374799e539b1bd4f96d1490a5306c3a88f6c6cd83a",
+      "source_record_key_rule": "doi-exact-v1"
+    },
+    {
+      "database_label": "OSF",
+      "adapter_repository_id": "osf",
+      "eligible": 1,
+      "scored": 0,
+      "unsupported_repository_level": 1,
+      "unsupported_native_key_absent": 0,
+      "not_evaluable": 0,
+      "failed": 0,
+      "record_id_set_sha256": "4858e58d6f3c95f3ad49cad5e46448c842aae879bde21d04f147e47e933142b0",
+      "source_record_key_rule": "doi-exact-v1"
+    }
+  ],
+  "validation": {
+    "production_rows_reconciled": true,
+    "production_ids_missing_from_output": 0,
+    "extra_output_ids": 0,
+    "duplicate_output_ids": 0,
+    "repository_mismatches": 0,
+    "native_key_rules_frozen": true,
+    "unsupported_rows_have_zero_signal_masks": true,
+    "score_rows_use_share_score_result_1_0_0": true
+  }
+}

@@ -52,6 +52,9 @@ from .share2_candidate import EXPECTED_RUBRIC_VERSION, candidate_signal_ids
 SIGNAL_IDS = candidate_signal_ids()
 R_SIGNALS = frozenset({"R1", "R2", "R3", "R4", "R5"})
 _STATUS_NAME = {code: name for name, code in STATUS_CODES.items()}
+UNSUPPORTED_RECORD_REASONS = frozenset(
+    {"native_key_absent_from_rich_harvest", "repository_unsupported"}
+)
 
 # Canonical share_evidence: signal -> column whose non-null presence proves the
 # signal. NULL in a supported column is source_missing (per the release
@@ -227,7 +230,10 @@ ZENODO_SCORER = RepoScorer(
 # CSV row assembly (reuses CSV_FIELDS + build_score_digest verbatim)
 # --------------------------------------------------------------------------- #
 def score_row(states: "OrderedDict[str, str]", *, record_id: str, score_run_id: str,
-              shard_index: int) -> dict[str, Any]:
+              shard_index: int, source_record_key: Optional[str] = None) -> dict[str, Any]:
+    source_key = record_id if source_record_key is None else source_record_key
+    if not record_id or not source_key:
+        raise ValueError("record_id and source_record_key must be non-empty")
     masks = _masks_from_states(states)
     bucket = {b: 0 for b in "SHARE"}
     for sid, state in states.items():
@@ -238,7 +244,7 @@ def score_row(states: "OrderedDict[str, str]", *, record_id: str, score_run_id: 
     status_name = _STATUS_NAME[status_code]
     digest = build_score_digest(
         score_run_id=score_run_id, shard_index=shard_index, record_id=record_id,
-        source_record_key=record_id, status=status_name, total_score=total,
+        source_record_key=source_key, status=status_name, total_score=total,
         bucket_scores=bucket, supported_mask=masks["supported_mask"],
         evaluable_mask=masks["evaluable_mask"], passed_mask=masks["passed_mask"],
         source_missing_mask=masks["source_missing_mask"],
@@ -246,7 +252,7 @@ def score_row(states: "OrderedDict[str, str]", *, record_id: str, score_run_id: 
     )
     return {
         "score_run_id": score_run_id, "record_id": record_id, "shard_index": shard_index,
-        "source_record_key": record_id, "status": status_code, "total_score": total,
+        "source_record_key": source_key, "status": status_code, "total_score": total,
         "stewardship_score": bucket["S"], "harmonization_score": bucket["H"],
         "access_score": bucket["A"], "reusability_score": bucket["R"],
         "engagement_score": bucket["E"], "supported_mask": masks["supported_mask"],
@@ -255,6 +261,37 @@ def score_row(states: "OrderedDict[str, str]", *, record_id: str, score_run_id: 
         "evidence_ref": None, "evidence_sha256": None, "score_digest": digest,
         "error_code": None, "error_ref": None,
     }
+
+
+def score_unsupported_record(
+    *,
+    record_id: str,
+    source_record_key: str,
+    score_run_id: str,
+    shard_index: int,
+    reason: str,
+) -> dict[str, Any]:
+    """Emit an evidenced release-universe row that cannot be scored.
+
+    A production ID whose exact native key is absent from the corresponding
+    frozen rich harvest is a tombstone, not a failed or not-evaluable scoring
+    attempt. Repositories with no approved rich policy use the same terminal
+    representation. The reason remains in the source audit; the compact CSV
+    representation is deliberately all-unsupported with zero signal masks.
+    """
+
+    if reason not in UNSUPPORTED_RECORD_REASONS:
+        raise ValueError(f"unknown unsupported-record reason: {reason}")
+    row = score_row(
+        _blank_states(),
+        record_id=record_id,
+        source_record_key=source_record_key,
+        score_run_id=score_run_id,
+        shard_index=shard_index,
+    )
+    if row["status"] != STATUS_CODES["unsupported"]:
+        raise AssertionError("unsupported record did not produce status=unsupported")
+    return row
 
 
 def _csv_line(values) -> bytes:

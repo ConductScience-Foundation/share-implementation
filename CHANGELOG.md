@@ -2,6 +2,36 @@
 
 All notable changes to `share-implementation` are documented here.
 
+## [0.5.0] - 2026-07-16
+
+### Added
+
+- Integrated the complete Tier-1 native scoring history for all 11 production
+  repositories, including repository-specific state builders, deterministic
+  sharded emission, composition, and independent artifact validation.
+- Added frozen rich re-harvest source-schema, scoring-policy, and source-audit
+  contracts for ShareScore score release `0.3.0`.
+- Added contract-parity tests for the exact 76,402,788-record production
+  universe, all repository support partitions and ceilings, native-key audit
+  roots, final terminal counts, and machine-portable contract content.
+
+### Changed
+
+- Classified the 1,378 exact production native keys absent from their frozen
+  rich harvests as record-level unsupported tombstones: score zero, status 2,
+  and all signal masks zero. They are not fabricated scores, failed attempts,
+  or not-evaluable records.
+- Frozen final release coverage at 76,401,346 scored and 1,442 unsupported
+  records, including the 64 repository-level unsupported Figshare and OSF
+  records; `not_evaluable=0` and `failed=0`.
+- Required OpenNeuro output to join by its dataset accession while retaining
+  the exact production DOI as `source_record_key`.
+- Preserved every `0.4.0` normalized-production and OpenAIRE exact-mapping
+  behavior while adding the separate rich/native path.
+- Advanced the deterministic normalized scorer identity to component version
+  `0.5.0`; its semantic SHA-256 is
+  `a237b3b5d76d709e009adbbcf0f845bff5f82f74687cf4ebbe43fb4643105ca7`.
+
 ## [0.4.0] - 2026-07-15
 
 ### Added
