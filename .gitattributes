@@ -1,3 +1,5 @@
+# Byte-pinned contracts: their sha256 is defined over the LF form. Never let
+# autocrlf munge the working tree, or the pinned-sha checks fail on Windows.
 contracts/share-rubric-2.0.0-beta.1.json text eol=lf
 contracts/*.json text eol=lf
 tests/fixtures/*.json text eol=lf
