@@ -1,0 +1,41 @@
+{
+  "$schema": "https://sharescore.org/schemas/pledge-v2.0.0-beta.1.json",
+  "pledge_version": "2.0.0-beta.1",
+  "status": "community_assessed",
+  "source_kind": "rich re-harvest",
+  "contract": {
+    "rubric_version": "2.0.0-beta.1",
+    "semantic_contract_sha256": "f0560741d2014d541a6a5f322985613e92b5c997d4128145f64c7b915e9438a8"
+  },
+  "repository": {
+    "id": "openaire",
+    "label": "openaire"
+  },
+  "supported_signals": [
+    "S4",
+    "H5",
+    "A1",
+    "A2",
+    "A3",
+    "A5"
+  ],
+  "supported_count": 6,
+  "ceiling": {
+    "denominator": 25,
+    "points_per_signal": 4,
+    "max_possible_score": 24,
+    "note": "R1-R5 unsupported in 0.3.0 (deferred to 0.4.0)"
+  },
+  "coverage_0_3_0": {
+    "eligible": 73442068,
+    "scored": 73442068,
+    "not_evaluable": 0,
+    "unsupported": 0
+  },
+  "provenance_note": "Agent 6 (531-DOI live-Graph audit): H5/S4 observed presence, false=evaluable_absent. DROPPED S3 (author mismap), S1/E4 (importer defaults). Null access/license=source_missing.",
+  "buckets_supported": [
+    "Access",
+    "Harmonization",
+    "Stewardship"
+  ]
+}
