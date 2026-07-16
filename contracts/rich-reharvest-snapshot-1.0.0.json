@@ -1,0 +1,286 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sharescore.org/contracts/rich-reharvest-snapshot-1.0.0.json",
+  "title": "ShareScore rich re-harvest release projection",
+  "description": "Repository-native evidence joined to the frozen ShareScore production universe. Every release row retains the exact production records.id and the repository-specific native source key; the loader never re-keys by DOI.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "record_id",
+    "repository",
+    "source_record_key",
+    "disposition",
+    "evidence"
+  ],
+  "properties": {
+    "record_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Exact production records.id."
+    },
+    "repository": {
+      "$ref": "#/$defs/repository"
+    },
+    "source_record_key": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Exact native key selected by the repository rule in x-source-schema.repositories."
+    },
+    "disposition": {
+      "enum": [
+        "rich_evidence",
+        "native_key_absent_from_rich_harvest",
+        "repository_unsupported"
+      ]
+    },
+    "evidence": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/evidence"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "disposition": {
+            "const": "rich_evidence"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "evidence": {
+            "$ref": "#/$defs/evidence"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "evidence": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "repository": {
+      "enum": [
+        "openaire",
+        "zenodo",
+        "sra",
+        "ClinicalTrials.gov",
+        "geo",
+        "dryad",
+        "edi",
+        "nasa",
+        "OpenNeuro",
+        "Figshare",
+        "OSF"
+      ]
+    },
+    "evidenceValue": {
+      "type": [
+        "array",
+        "boolean",
+        "integer",
+        "number",
+        "object",
+        "string",
+        "null"
+      ]
+    },
+    "binaryFlag": {
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "enum": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "geographic": { "$ref": "#/$defs/evidenceValue" },
+        "temporal": { "$ref": "#/$defs/evidenceValue" },
+        "contributors": { "$ref": "#/$defs/evidenceValue" },
+        "subjects": { "$ref": "#/$defs/evidenceValue" },
+        "ethics": { "$ref": "#/$defs/evidenceValue" },
+        "methods": { "$ref": "#/$defs/evidenceValue" },
+        "contributor_orcid": { "$ref": "#/$defs/evidenceValue" },
+        "org_pid": { "$ref": "#/$defs/evidenceValue" },
+        "references": { "$ref": "#/$defs/evidenceValue" },
+        "description": { "$ref": "#/$defs/evidenceValue" },
+        "access_status": { "$ref": "#/$defs/evidenceValue" },
+        "license": { "$ref": "#/$defs/evidenceValue" },
+        "formats": { "$ref": "#/$defs/evidenceValue" },
+        "related_publication": { "$ref": "#/$defs/evidenceValue" },
+        "related_data": { "$ref": "#/$defs/evidenceValue" },
+        "funding": { "$ref": "#/$defs/evidenceValue" },
+        "version": { "$ref": "#/$defs/evidenceValue" },
+        "community_standard": { "$ref": "#/$defs/evidenceValue" },
+        "has_subjects": { "type": ["boolean", "null"] },
+        "has_descriptions": { "type": ["boolean", "null"] },
+        "best_access_right_label": { "$ref": "#/$defs/evidenceValue" },
+        "access_right": { "$ref": "#/$defs/evidenceValue" },
+        "license_id": { "$ref": "#/$defs/evidenceValue" },
+        "keywords": { "$ref": "#/$defs/evidenceValue" },
+        "reference": { "$ref": "#/$defs/evidenceValue" },
+        "method": { "$ref": "#/$defs/evidenceValue" },
+        "authors": { "$ref": "#/$defs/evidenceValue" },
+        "related_identifiers": { "$ref": "#/$defs/evidenceValue" },
+        "supplement_tie": { "$ref": "#/$defs/evidenceValue" },
+        "dates": { "$ref": "#/$defs/evidenceValue" },
+        "locations": { "$ref": "#/$defs/evidenceValue" },
+        "grants": { "$ref": "#/$defs/evidenceValue" },
+        "S1": { "$ref": "#/$defs/binaryFlag" },
+        "S2": { "$ref": "#/$defs/binaryFlag" },
+        "S3": { "$ref": "#/$defs/binaryFlag" },
+        "S4": { "$ref": "#/$defs/binaryFlag" },
+        "S5": { "$ref": "#/$defs/binaryFlag" },
+        "H1": { "$ref": "#/$defs/binaryFlag" },
+        "H2": { "$ref": "#/$defs/binaryFlag" },
+        "H3": { "$ref": "#/$defs/binaryFlag" },
+        "H4": { "$ref": "#/$defs/binaryFlag" },
+        "H5": { "$ref": "#/$defs/binaryFlag" },
+        "A1": { "$ref": "#/$defs/binaryFlag" },
+        "A2": { "$ref": "#/$defs/binaryFlag" },
+        "A3": { "$ref": "#/$defs/binaryFlag" },
+        "A5": { "$ref": "#/$defs/binaryFlag" },
+        "E2": { "$ref": "#/$defs/binaryFlag" },
+        "E3": { "$ref": "#/$defs/binaryFlag" },
+        "E4": { "$ref": "#/$defs/binaryFlag" }
+      }
+    }
+  },
+  "x-source-schema": {
+    "name": "sharescore-rich-reharvest-snapshot",
+    "version": "1.0.0",
+    "source_kind": "rich re-harvest",
+    "database_source_kind": "raw-repository-snapshot",
+    "snapshot_ref": "sharescore-rich-reharvest-20260715",
+    "eligibility_basis": {
+      "kind": "production-record-id-universe",
+      "snapshot_ref": "sharescore-production-snapshot-20260714",
+      "record_count": 76402788,
+      "repository_count": 11,
+      "record_id_field": "record_id",
+      "loader_rekeys": false
+    },
+    "repository_order": [
+      "openaire",
+      "zenodo",
+      "sra",
+      "ClinicalTrials.gov",
+      "geo",
+      "dryad",
+      "edi",
+      "nasa",
+      "OpenNeuro",
+      "Figshare",
+      "OSF"
+    ],
+    "repositories": [
+      {
+        "database_label": "openaire",
+        "adapter_repository_id": "openaire",
+        "eligible_record_count": 73442068,
+        "source_url": "https://graph.openaire.eu/",
+        "source_profile": "openaire-graph-projection-v1",
+        "source_record_key_rule": "exact production records.id"
+      },
+      {
+        "database_label": "zenodo",
+        "adapter_repository_id": "zenodo",
+        "eligible_record_count": 1287450,
+        "source_url": "https://zenodo.org/api/records",
+        "source_profile": "zenodo-records-projection-v1",
+        "source_record_key_rule": "exact production records.doi"
+      },
+      {
+        "database_label": "sra",
+        "adapter_repository_id": "sra",
+        "eligible_record_count": 644492,
+        "source_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=bioproject",
+        "source_profile": "ncbi-bioproject-projection-v1",
+        "source_record_key_rule": "production records.id after removing the exact sra- prefix"
+      },
+      {
+        "database_label": "ClinicalTrials.gov",
+        "adapter_repository_id": "clinicaltrials",
+        "eligible_record_count": 570636,
+        "source_url": "https://clinicaltrials.gov/api/v2/studies",
+        "source_profile": "clinicaltrials-v2-study-projection-v1",
+        "source_record_key_rule": "production records.doi after removing the exact clinicaltrials.gov/ prefix"
+      },
+      {
+        "database_label": "geo",
+        "adapter_repository_id": "geo",
+        "eligible_record_count": 273676,
+        "source_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=gds",
+        "source_profile": "ncbi-geo-series-projection-v1",
+        "source_record_key_rule": "production records.doi after removing the exact geo/ prefix"
+      },
+      {
+        "database_label": "dryad",
+        "adapter_repository_id": "dryad",
+        "eligible_record_count": 108768,
+        "source_url": "https://datadryad.org/api/v2/datasets",
+        "source_profile": "dryad-v2-dataset-projection-v1",
+        "source_record_key_rule": "exact production records.doi"
+      },
+      {
+        "database_label": "edi",
+        "adapter_repository_id": "edi",
+        "eligible_record_count": 46710,
+        "source_url": "https://pasta.lternet.edu/package/eml",
+        "source_profile": "edi-eml-binary-signal-projection-v1",
+        "source_record_key_rule": "exact production records.doi"
+      },
+      {
+        "database_label": "nasa",
+        "adapter_repository_id": "nasa",
+        "eligible_record_count": 27051,
+        "source_url": "https://data.nasa.gov/api/3/action/package_search",
+        "source_profile": "nasa-ckan-package-projection-v1",
+        "source_record_key_rule": "production records.id after removing the exact nasa- prefix"
+      },
+      {
+        "database_label": "OpenNeuro",
+        "adapter_repository_id": "openneuro",
+        "eligible_record_count": 1873,
+        "source_url": "https://openneuro.org/crn/graphql",
+        "source_profile": "openneuro-crn-projection-v1",
+        "source_record_key_rule": "exact production records.doi"
+      },
+      {
+        "database_label": "Figshare",
+        "adapter_repository_id": "figshare",
+        "eligible_record_count": 63,
+        "source_url": "https://api.figshare.com/v2/articles",
+        "source_profile": "repository-unsupported-v1",
+        "source_record_key_rule": "exact production records.doi"
+      },
+      {
+        "database_label": "OSF",
+        "adapter_repository_id": "osf",
+        "eligible_record_count": 1,
+        "source_url": "https://api.osf.io/v2/",
+        "source_profile": "repository-unsupported-v1",
+        "source_record_key_rule": "exact production records.doi"
+      }
+    ]
+  }
+}

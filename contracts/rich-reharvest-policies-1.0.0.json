@@ -1,0 +1,291 @@
+{
+  "policy_contract": {
+    "name": "sharescore-rich-reharvest-policies",
+    "version": "1.0.0",
+    "component_version": "0.5.0",
+    "score_release_version": "0.3.0",
+    "rubric_version": "2.0.0-beta.1",
+    "result_contract_version": "1.0.0",
+    "result_contract_sha256": "15511852313787f6015fecdcc2a009353d9ce4015cb794d3b631595367a78b3e",
+    "fixed_denominator": 25,
+    "points_per_present_signal": 4
+  },
+  "source_schema": {
+    "name": "sharescore-rich-reharvest-snapshot",
+    "version": "1.0.0",
+    "filename": "rich-reharvest-snapshot-1.0.0.json"
+  },
+  "source_audit": {
+    "name": "sharescore-rich-reharvest-source-audit",
+    "version": "1.0.0",
+    "filename": "rich-reharvest-source-audit-1.0.0.json"
+  },
+  "global_policy": {
+    "default_signal_state": "unsupported",
+    "matched_rich_missing_supported_field_state": "source_missing",
+    "native_key_absent_from_rich_harvest_state": "unsupported",
+    "repository_without_approved_rich_policy_state": "unsupported",
+    "tombstone_masks": {
+      "supported_mask": 0,
+      "evaluable_mask": 0,
+      "passed_mask": 0,
+      "source_missing_mask": 0,
+      "failed_mask": 0
+    },
+    "tombstone_status_code": 2,
+    "tombstone_status_name": "unsupported",
+    "tombstone_explanation": "An exact production identity absent from the corresponding frozen rich harvest was not evaluated. It is retained as an all-unsupported release row so coverage is complete without fabricating evidence.",
+    "repository_unsupported_explanation": "Figshare and OSF have no approved rich evidence policy in release 0.3.0. Their production records are retained as all-unsupported rows.",
+    "r_bucket_disposition": "R1-R5 are unsupported in release 0.3.0; file-derived reusability evidence is deferred to a later score release.",
+    "outcome_fields_never_scored": [
+      "views",
+      "downloads",
+      "citations",
+      "derivatives",
+      "mentions"
+    ],
+    "loader_rekeys_records": false
+  },
+  "scorer_profiles": {
+    "canonical-presence-v1": {
+      "positive": "A configured evidence field containing a non-null, non-empty value is present.",
+      "missing": "A configured evidence field that is null or empty is source_missing, not an observed absence.",
+      "unsupported": "Every signal outside the repository's executable_supported_signals is unsupported.",
+      "implementation": "scoring.tier1_score.canonical_states"
+    },
+    "openaire-audited-v1": {
+      "positive": "S4 and H5 use observed booleans; A1, A2, A3, and A5 use non-empty native values.",
+      "negative": "False S4 or H5 is an observed absence.",
+      "missing": "Null access, license, or formats is source_missing.",
+      "not_evaluable": "S1, S3, and E4 are retained as audit-visible not_evaluable signals because their imported values do not prove the rubric claims.",
+      "implementation": "scoring.tier1_score.openaire_states"
+    },
+    "zenodo-audited-v1": {
+      "positive": "Repository-native booleans or non-empty values prove the configured signal.",
+      "negative": "False or empty configured values are observed absences in the complete Zenodo projection.",
+      "license": "license_id=notspecified is an observed absence.",
+      "relations": "E1 uses related_identifiers; E2 uses related_identifiers or supplement_tie.",
+      "implementation": "scoring.tier1_score.zenodo_states"
+    },
+    "edi-binary-flags-v1": {
+      "positive": "A frozen EML-derived signal flag equal to one or true is present.",
+      "negative": "A frozen EML-derived signal flag equal to zero or false is an observed absence.",
+      "implementation": "scoring.tier1_score.edi_states"
+    },
+    "repository-unsupported-v1": {
+      "signals": "All 25 signals are unsupported.",
+      "implementation": "scoring.tier1_score.score_unsupported_record"
+    }
+  },
+  "repositories": [
+    {
+      "database_label": "openaire",
+      "adapter_repository_id": "openaire",
+      "eligible_record_count": 73442068,
+      "scorer_profile": "openaire-audited-v1",
+      "executable_supported_signals": ["S4", "H5", "A1", "A2", "A3", "A5"],
+      "always_not_evaluable_signals": ["S1", "S3", "E4"],
+      "unsupported_signals": ["S2", "S5", "H1", "H2", "H3", "H4", "A4", "R1", "R2", "R3", "R4", "R5", "E1", "E2", "E3", "E5"],
+      "support_ceiling": 24,
+      "evidence_fields": {
+        "S4": ["has_subjects"],
+        "H5": ["has_descriptions"],
+        "A1": ["best_access_right_label"],
+        "A2": ["license"],
+        "A3": ["license"],
+        "A5": ["formats"]
+      }
+    },
+    {
+      "database_label": "zenodo",
+      "adapter_repository_id": "zenodo",
+      "eligible_record_count": 1287450,
+      "scorer_profile": "zenodo-audited-v1",
+      "executable_supported_signals": ["S1", "S2", "S3", "S4", "H1", "H4", "H5", "A1", "A2", "A3", "E1", "E2", "E3", "E4"],
+      "always_not_evaluable_signals": [],
+      "unsupported_signals": ["S5", "H2", "H3", "A4", "A5", "R1", "R2", "R3", "R4", "R5", "E5"],
+      "support_ceiling": 56,
+      "evidence_fields": {
+        "S1": ["locations"],
+        "S2": ["dates"],
+        "S3": ["authors"],
+        "S4": ["keywords"],
+        "H1": ["method"],
+        "H4": ["reference"],
+        "H5": ["description"],
+        "A1": ["access_right"],
+        "A2": ["license_id"],
+        "A3": ["license_id"],
+        "E1": ["related_identifiers"],
+        "E2": ["related_identifiers", "supplement_tie"],
+        "E3": ["grants"],
+        "E4": ["version"]
+      }
+    },
+    {
+      "database_label": "sra",
+      "adapter_repository_id": "sra",
+      "eligible_record_count": 644492,
+      "scorer_profile": "canonical-presence-v1",
+      "executable_supported_signals": ["S4", "H1", "H5", "A1", "E1", "E2", "E3"],
+      "always_not_evaluable_signals": [],
+      "unsupported_signals": ["S1", "S2", "S3", "S5", "H2", "H3", "H4", "A2", "A3", "A4", "A5", "R1", "R2", "R3", "R4", "R5", "E4", "E5"],
+      "support_ceiling": 28,
+      "evidence_fields": {
+        "S4": ["subjects"],
+        "H1": ["methods"],
+        "H5": ["description"],
+        "A1": ["access_status"],
+        "E1": ["related_publication"],
+        "E2": ["related_data"],
+        "E3": ["funding"]
+      }
+    },
+    {
+      "database_label": "ClinicalTrials.gov",
+      "adapter_repository_id": "clinicaltrials",
+      "eligible_record_count": 570636,
+      "scorer_profile": "canonical-presence-v1",
+      "executable_supported_signals": ["S1", "S2", "S4", "S5", "H1", "H4", "H5", "A1", "E1", "E3"],
+      "always_not_evaluable_signals": [],
+      "unsupported_signals": ["S3", "H2", "H3", "A2", "A3", "A4", "A5", "R1", "R2", "R3", "R4", "R5", "E2", "E4", "E5"],
+      "support_ceiling": 40,
+      "evidence_fields": {
+        "S1": ["geographic"],
+        "S2": ["temporal"],
+        "S4": ["subjects"],
+        "S5": ["ethics"],
+        "H1": ["methods"],
+        "H4": ["references"],
+        "H5": ["description"],
+        "A1": ["access_status"],
+        "E1": ["related_publication"],
+        "E3": ["funding"]
+      }
+    },
+    {
+      "database_label": "geo",
+      "adapter_repository_id": "geo",
+      "eligible_record_count": 273676,
+      "scorer_profile": "canonical-presence-v1",
+      "executable_supported_signals": ["S2", "S4", "H4", "H5", "A5", "E1", "E2"],
+      "always_not_evaluable_signals": [],
+      "unsupported_signals": ["S1", "S3", "S5", "H1", "H2", "H3", "A1", "A2", "A3", "A4", "R1", "R2", "R3", "R4", "R5", "E3", "E4", "E5"],
+      "support_ceiling": 28,
+      "evidence_fields": {
+        "S2": ["temporal"],
+        "S4": ["subjects"],
+        "H4": ["references"],
+        "H5": ["description"],
+        "A5": ["formats"],
+        "E1": ["related_publication"],
+        "E2": ["related_data"]
+      }
+    },
+    {
+      "database_label": "dryad",
+      "adapter_repository_id": "dryad",
+      "eligible_record_count": 108768,
+      "scorer_profile": "canonical-presence-v1",
+      "executable_supported_signals": ["S1", "S3", "S4", "H2", "H3", "H4", "H5", "A1", "A2", "A3", "E1", "E2", "E3"],
+      "always_not_evaluable_signals": [],
+      "unsupported_signals": ["S2", "S5", "H1", "A4", "A5", "R1", "R2", "R3", "R4", "R5", "E4", "E5"],
+      "support_ceiling": 52,
+      "evidence_fields": {
+        "S1": ["geographic"],
+        "S3": ["contributors"],
+        "S4": ["subjects"],
+        "H2": ["contributor_orcid"],
+        "H3": ["org_pid"],
+        "H4": ["references"],
+        "H5": ["description"],
+        "A1": ["access_status"],
+        "A2": ["license"],
+        "A3": ["license"],
+        "E1": ["related_publication"],
+        "E2": ["related_data"],
+        "E3": ["funding"]
+      }
+    },
+    {
+      "database_label": "edi",
+      "adapter_repository_id": "edi",
+      "eligible_record_count": 46710,
+      "scorer_profile": "edi-binary-flags-v1",
+      "executable_supported_signals": ["S1", "S2", "S3", "S4", "S5", "H1", "H2", "H3", "H4", "H5", "A1", "A2", "A3", "A5", "E2", "E3", "E4"],
+      "always_not_evaluable_signals": [],
+      "unsupported_signals": ["A4", "R1", "R2", "R3", "R4", "R5", "E1", "E5"],
+      "support_ceiling": 68,
+      "evidence_fields": {
+        "S1": ["S1"], "S2": ["S2"], "S3": ["S3"], "S4": ["S4"], "S5": ["S5"],
+        "H1": ["H1"], "H2": ["H2"], "H3": ["H3"], "H4": ["H4"], "H5": ["H5"],
+        "A1": ["A1"], "A2": ["A2"], "A3": ["A3"], "A5": ["A5"],
+        "E2": ["E2"], "E3": ["E3"], "E4": ["E4"]
+      }
+    },
+    {
+      "database_label": "nasa",
+      "adapter_repository_id": "nasa",
+      "eligible_record_count": 27051,
+      "scorer_profile": "canonical-presence-v1",
+      "executable_supported_signals": ["S1", "S4", "H5", "A1", "A2", "A3", "A5"],
+      "always_not_evaluable_signals": [],
+      "unsupported_signals": ["S2", "S3", "S5", "H1", "H2", "H3", "H4", "A4", "R1", "R2", "R3", "R4", "R5", "E1", "E2", "E3", "E4", "E5"],
+      "support_ceiling": 28,
+      "evidence_fields": {
+        "S1": ["geographic"],
+        "S4": ["subjects"],
+        "H5": ["description"],
+        "A1": ["access_status"],
+        "A2": ["license"],
+        "A3": ["license"],
+        "A5": ["formats"]
+      }
+    },
+    {
+      "database_label": "OpenNeuro",
+      "adapter_repository_id": "openneuro",
+      "eligible_record_count": 1873,
+      "scorer_profile": "canonical-presence-v1",
+      "executable_supported_signals": ["S3", "S4", "S5", "H1", "H5", "A1", "A2", "A3", "E1", "E3", "E5"],
+      "always_not_evaluable_signals": [],
+      "unsupported_signals": ["S1", "S2", "H2", "H3", "H4", "A4", "A5", "R1", "R2", "R3", "R4", "R5", "E2", "E4"],
+      "support_ceiling": 44,
+      "evidence_fields": {
+        "S3": ["contributors"],
+        "S4": ["subjects"],
+        "S5": ["ethics"],
+        "H1": ["methods"],
+        "H5": ["description"],
+        "A1": ["access_status"],
+        "A2": ["license"],
+        "A3": ["license"],
+        "E1": ["related_publication"],
+        "E3": ["funding"],
+        "E5": ["community_standard"]
+      }
+    },
+    {
+      "database_label": "Figshare",
+      "adapter_repository_id": "figshare",
+      "eligible_record_count": 63,
+      "scorer_profile": "repository-unsupported-v1",
+      "executable_supported_signals": [],
+      "always_not_evaluable_signals": [],
+      "unsupported_signals": ["S1", "S2", "S3", "S4", "S5", "H1", "H2", "H3", "H4", "H5", "A1", "A2", "A3", "A4", "A5", "R1", "R2", "R3", "R4", "R5", "E1", "E2", "E3", "E4", "E5"],
+      "support_ceiling": 0,
+      "evidence_fields": {}
+    },
+    {
+      "database_label": "OSF",
+      "adapter_repository_id": "osf",
+      "eligible_record_count": 1,
+      "scorer_profile": "repository-unsupported-v1",
+      "executable_supported_signals": [],
+      "always_not_evaluable_signals": [],
+      "unsupported_signals": ["S1", "S2", "S3", "S4", "S5", "H1", "H2", "H3", "H4", "H5", "A1", "A2", "A3", "A4", "A5", "R1", "R2", "R3", "R4", "R5", "E1", "E2", "E3", "E4", "E5"],
+      "support_ceiling": 0,
+      "evidence_fields": {}
+    }
+  ]
+}

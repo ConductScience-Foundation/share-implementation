@@ -1,10 +1,11 @@
 # Reproducing SHARE Implementation Results
 
-This repository contains three reproducibility paths with different meanings:
+This repository contains four reproducibility paths with different meanings:
 
 1. the opt-in SHARE `2.0.0-beta.1` candidate aggregator, which is deterministic and works from explicit signal decisions; and
-2. the pinned normalized-production adapter and streaming CSV shard runner; and
-3. the historical methodology prototype, which depends on external repository snapshots and inline mappings.
+2. the pinned normalized-production adapter and streaming CSV shard runner;
+3. the pinned native rich-reharvest adapter and production-universe join; and
+4. the historical methodology prototype, which depends on external repository snapshots and inline mappings.
 
 The candidate is validated but not adopted and not live. Reproducing it does not reproduce the current public score at https://sharescore.org/.
 
@@ -89,7 +90,35 @@ and normalized outcomes. The runtime validator recomputes state counts, bucket
 totals, and the final score and rejects unknown fields.
 
 This step reproduces aggregation only. Repository-record decisions are handled
-by the separately pinned normalized-production adapter below.
+by the separately pinned normalized-production and rich-reharvest adapters
+below.
+
+## Reproduce rich re-harvest identities
+
+Verify the exact native source, policy, and audit contracts:
+
+```text
+rich-reharvest-snapshot-1.0.0.json = a1ad33fbe4f6e87c18fb408dc3f800250168c09fac392a85280844eb92af955f
+rich-reharvest-policies-1.0.0.json = f81bfd723ec769aa52054d7df30df84e3d9412dec1326ecd60b59bdad8578e72
+rich-reharvest-source-audit-1.0.0.json = 5138df7fd94c124b34de37c67c4caf8f181b6aecc6d9c99d55c4693ce3e97bd6
+```
+
+The production crosswalk freezes 76,402,788 exact `records.id` values. The
+release join retains all of them: 76,401,346 matched records are scored, 64
+Figshare/OSF records are repository-level unsupported, and 1,378 production
+native keys absent from the corresponding rich harvest are unsupported
+tombstones. The tombstones have status 2 and all signal masks zero. Final
+`not_evaluable` and `failed` counts are both zero.
+
+Run the native contract and scorer-parity checks with:
+
+```bash
+python -m pytest -q tests/test_rich_reharvest_contracts.py
+```
+
+The test freezes all 11 repository counts, complete signal partitions,
+support ceilings, source-key audit roots, terminal totals, and the tombstone
+row primitive used by the release emitter.
 
 ## Reproduce normalized production adaptation
 
@@ -102,7 +131,7 @@ normalized-production-policies-1.0.0.json = 6c9f5ceb5c02bbf71b91ac888f902369265b
 share-pledge-mapping-receipt-1.0.0.json = 5f5d759342b3b7d3b5a390aaabc3b714a84e077660961a558425b9f9dea246dc
 openaire-open-mapping-registry-1.0.0.json = e3eaae114b03d5235734c2b30facc4ca417949b5f1dce59f8b7d4a36e79da348
 adapter identity = f9f2e23b6f98f5b782421756002fa3ecb8f3d9e3c7b2a40357d8ba4226f07604
-scorer identity = 5515cfcb5d3447c0a6e7198c03ab16e056908265c0139496466e69895a90add4
+scorer identity = a237b3b5d76d709e009adbbcf0f845bff5f82f74687cf4ebbe43fb4643105ca7
 ```
 
 The receipt freezes the exact supported, not-evaluable, and unsupported
@@ -242,7 +271,7 @@ Historical filenames such as `unified_scores_v2.json` and `results/validation_v2
 
 A production rescore requires the restored database export, source and
 eligibility manifests, matching versioned pledges, and backend run/shard IDs.
-Component `0.4.0` supplies the deterministic flattened adapter and artifact
-builder; it does not claim that flattened evidence is equivalent to a richer
-repository-native adapter. Unsupported and missing states remain visible and
+Component `0.5.0` retains the deterministic flattened adapter and adds the
+separate native rich-reharvest path. It does not claim those two evidence
+models are interchangeable. Unsupported and missing states remain visible and
 keep the fixed denominator of 25.
