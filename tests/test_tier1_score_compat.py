@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import csv
 
+import duckdb
 import pytest
 
 from scoring.interpretability import (
@@ -19,7 +21,7 @@ from scoring.tier1_score_compat import (
     compatibility_decisions,
     compatibility_scorer,
 )
-from scoring.tier1_score import scorer_for
+from scoring.tier1_score import run_repo, scorer_for
 
 
 OBSERVED_AT = "2026-07-17T00:00:00Z"
@@ -185,6 +187,66 @@ def test_legacy_registry_receipts_keep_the_historical_scorer_path():
     assert scorer.rubric_version == "2.0.0-beta.1"
     assert scorer.policy_version == "1.0.0"
     assert scorer.emit_evidence is False
+
+
+def test_identity_join_scores_the_exact_production_universe_and_retains_missing_rows(tmp_path):
+    snapshot_path = tmp_path / "source.duckdb"
+    con = duckdb.connect(str(snapshot_path))
+    con.execute("CREATE TABLE evidence(native_id VARCHAR, S4 INTEGER)")
+    con.execute("INSERT INTO evidence VALUES ('native-a', 1)")
+    con.close()
+
+    xwalk_path = tmp_path / "xwalk.duckdb"
+    con = duckdb.connect(str(xwalk_path))
+    con.execute(
+        "CREATE TABLE crosswalk(record_id VARCHAR, repository VARCHAR, acc VARCHAR)"
+    )
+    con.executemany(
+        "INSERT INTO crosswalk VALUES (?, 'Fixture', ?)",
+        [("production-a", "native-a"), ("production-missing", "native-missing")],
+    )
+    con.close()
+
+    profile = CompatibilityProfile(
+        repository_id="fixture",
+        id_col="native_id",
+        supported_signals=frozenset({"S4"}),
+        complete_signals=frozenset({"S4"}),
+        not_evaluable_signals=frozenset(),
+        columns=("native_id", "S4"),
+        field_map={"S4": ("S4",)},
+        source_uri=SOURCE_URI,
+        observed_at=OBSERVED_AT,
+        form_map={"S4": {"S4": "S4.subject"}},
+        binary_signals=frozenset({"S4"}),
+    )
+    output_dir = tmp_path / "out"
+    manifest = run_repo(
+        repo="fixture",
+        snapshot_path=str(snapshot_path),
+        table="evidence",
+        scorer=compatibility_scorer(profile),
+        out_dir=output_dir,
+        score_run_id="tier1-0.4.0-fixture",
+        shard_count=1,
+        identity_join={
+            "xwalk_path": str(xwalk_path),
+            "repository_label": "Fixture",
+            "source_join_column": "native_id",
+            "xwalk_join_column": "acc",
+            "xwalk_source_key_column": "acc",
+        },
+        expected_input_records=2,
+    )
+
+    output = next(output_dir.glob("fixture-shard-*.csv"))
+    rows = {row["record_id"]: row for row in csv.DictReader(output.open())}
+    assert set(rows) == {"production-a", "production-missing"}
+    assert rows["production-a"]["source_record_key"] == "native-a"
+    assert rows["production-a"]["total_score"] == "4"
+    assert int(rows["production-missing"]["source_missing_mask"]) > 0
+    assert manifest["counts"]["input_records"] == 2
+    assert manifest["snapshot"]["identity_join"]["repository_label"] == "Fixture"
 
 
 @pytest.mark.parametrize(

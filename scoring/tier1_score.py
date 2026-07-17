@@ -34,6 +34,7 @@ import io
 import csv
 import json
 import os
+import re
 from collections import OrderedDict
 from pathlib import Path
 from typing import Any, Callable, Mapping, Optional
@@ -341,7 +342,9 @@ def _sha256_file(path: Path) -> str:
 # --------------------------------------------------------------------------- #
 def run_repo(*, repo: str, snapshot_path: str, table: str, scorer: RepoScorer,
              out_dir: Path, score_run_id: str, shard_count: int,
-             batch_size: int = 100_000) -> dict[str, Any]:
+             batch_size: int = 100_000,
+             identity_join: Optional[Mapping[str, Any]] = None,
+             expected_input_records: Optional[int] = None) -> dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
     width = max(5, len(str(shard_count - 1)))
     shard_paths = [out_dir / f"{repo}-shard-{i:0{width}d}-of-{shard_count:0{width}d}.csv"
@@ -365,9 +368,53 @@ def run_repo(*, repo: str, snapshot_path: str, table: str, scorer: RepoScorer,
     dead_stream = dead.open("wb")
 
     con = duckdb.connect(snapshot_path, read_only=True)
-    select_cols = [scorer.id_col] + [c for c in scorer.columns if c != scorer.id_col]
-    quoted = ", ".join(f'"{c}"' for c in select_cols)
-    cur = con.execute(f'SELECT {quoted} FROM "{table}"')
+    source_cols = [scorer.id_col] + [c for c in scorer.columns if c != scorer.id_col]
+    if identity_join:
+        required = {
+            "xwalk_path",
+            "repository_label",
+            "source_join_column",
+            "xwalk_join_column",
+            "xwalk_source_key_column",
+        }
+        if set(identity_join) != required:
+            raise ValueError(f"{repo}: identity_join fields must be {sorted(required)}")
+        identifiers = [
+            table,
+            identity_join["source_join_column"],
+            identity_join["xwalk_join_column"],
+            identity_join["xwalk_source_key_column"],
+            *source_cols,
+        ]
+        if not all(
+            isinstance(value, str)
+            and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", value)
+            for value in identifiers
+        ):
+            raise ValueError(f"{repo}: identity_join contains an unsafe identifier")
+        xwalk_path = str(identity_join["xwalk_path"]).replace("'", "''")
+        con.execute(f"ATTACH '{xwalk_path}' AS xwalk_db (READ_ONLY)")
+        source_join = identity_join["source_join_column"]
+        xwalk_join = identity_join["xwalk_join_column"]
+        source_key = identity_join["xwalk_source_key_column"]
+        projection = ", ".join(f's."{column}"' for column in source_cols)
+        query = f'''
+          SELECT
+            x.record_id AS __production_record_id,
+            COALESCE(NULLIF(x."{source_key}", ''), x.record_id) AS __source_record_key,
+            {projection}
+          FROM xwalk_db.crosswalk AS x
+          LEFT JOIN "{table}" AS s
+            ON lower(regexp_replace(CAST(s."{source_join}" AS VARCHAR), '^doi:', '')) =
+               lower(regexp_replace(CAST(x."{xwalk_join}" AS VARCHAR), '^doi:', ''))
+          WHERE x.repository = ?
+        '''
+        select_cols = ["__production_record_id", "__source_record_key", *source_cols]
+        cur = con.execute(query, [identity_join["repository_label"]])
+    else:
+        select_cols = source_cols
+        quoted = ", ".join(f'"{c}"' for c in select_cols)
+        cur = con.execute(f'SELECT {quoted} FROM "{table}"')
     try:
         while True:
             rows = cur.fetchmany(batch_size)
@@ -376,8 +423,12 @@ def run_repo(*, repo: str, snapshot_path: str, table: str, scorer: RepoScorer,
             for values in rows:
                 counts["input_records"] += 1
                 row = dict(zip(select_cols, values))
-                rid = row.get(scorer.id_col)
+                rid = row.get("__production_record_id", row.get(scorer.id_col))
                 rid = None if rid is None else str(rid).strip()
+                source_record_key = row.get("__source_record_key", rid)
+                source_record_key = (
+                    rid if source_record_key is None else str(source_record_key).strip()
+                )
                 if not rid:
                     counts["dead_letter_rows"] += 1
                     dead_stream.write((json.dumps(
@@ -388,7 +439,20 @@ def run_repo(*, repo: str, snapshot_path: str, table: str, scorer: RepoScorer,
                 shard = shard_index_for_id(rid, shard_count)
                 error_code = None
                 try:
-                    built = scorer.builder(row)
+                    if identity_join and row.get(scorer.id_col) is None:
+                        built = OrderedDict(
+                            (
+                                sid,
+                                RuleDecision(
+                                    "source_missing"
+                                    if sid in scorer.supported_signals
+                                    else "unsupported"
+                                ),
+                            )
+                            for sid in SIGNAL_IDS
+                        )
+                    else:
+                        built = scorer.builder(row)
                 except Exception as exc:  # one malformed record must not abort 76M rows
                     if not scorer.emit_evidence:
                         raise
@@ -429,7 +493,9 @@ def run_repo(*, repo: str, snapshot_path: str, table: str, scorer: RepoScorer,
                         f"{evidence_paths[shard].name}#sha256={evidence_sha256}"
                     )
                 srow = score_row(states, record_id=rid, score_run_id=score_run_id,
-                                 shard_index=shard, evidence_ref=evidence_ref,
+                                 shard_index=shard,
+                                 source_record_key=source_record_key,
+                                 evidence_ref=evidence_ref,
                                  evidence_sha256=evidence_sha256,
                                  error_code=error_code)
                 streams[shard].write(_csv_line([srow[f] for f in CSV_FIELDS]))
@@ -451,6 +517,10 @@ def run_repo(*, repo: str, snapshot_path: str, table: str, scorer: RepoScorer,
         raise RuntimeError(f"{repo}: coverage {coverage} != terminal_rows {counts['terminal_rows']}")
     if counts["terminal_rows"] + counts["dead_letter_rows"] != counts["input_records"]:
         raise RuntimeError(f"{repo}: terminal+dead != input")
+    if expected_input_records is not None and counts["input_records"] != expected_input_records:
+        raise RuntimeError(
+            f"{repo}: input_records {counts['input_records']} != expected {expected_input_records}"
+        )
 
     shards_meta = []
     for i, p in enumerate(shard_paths):
@@ -480,6 +550,8 @@ def run_repo(*, repo: str, snapshot_path: str, table: str, scorer: RepoScorer,
         "supported_columns": scorer.columns,
         "id_col": scorer.id_col,
     }
+    if identity_join:
+        snapshot_meta["identity_join"] = dict(identity_join)
     if scorer.emit_evidence:
         snapshot_meta["policy_version"] = scorer.policy_version
 
@@ -579,6 +651,8 @@ def main(argv: Optional[list[str]] = None) -> int:
         table=receipt.get("table", "share_evidence"), scorer=scorer,
         out_dir=args.out_dir, score_run_id=args.score_run_id,
         shard_count=args.shard_count, batch_size=args.batch_size,
+        identity_join=receipt.get("identity_join"),
+        expected_input_records=receipt.get("eligible_record_count"),
     )
     print(json.dumps({"repo": repo, "counts": manifest["counts"],
                       "shards": len(manifest["shards"])}, sort_keys=True))
