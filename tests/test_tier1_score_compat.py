@@ -196,6 +196,12 @@ def test_identity_join_scores_the_exact_production_universe_and_retains_missing_
     con.execute("INSERT INTO evidence VALUES ('native-a', 1)")
     con.close()
 
+    sidecar_path = tmp_path / "files.duckdb"
+    con = duckdb.connect(str(sidecar_path))
+    con.execute("CREATE TABLE record_files(native_id VARCHAR, file_name VARCHAR)")
+    con.execute("INSERT INTO record_files VALUES ('native-a', 'measurements.csv')")
+    con.close()
+
     xwalk_path = tmp_path / "xwalk.duckdb"
     con = duckdb.connect(str(xwalk_path))
     con.execute(
@@ -210,11 +216,11 @@ def test_identity_join_scores_the_exact_production_universe_and_retains_missing_
     profile = CompatibilityProfile(
         repository_id="fixture",
         id_col="native_id",
-        supported_signals=frozenset({"S4"}),
-        complete_signals=frozenset({"S4"}),
+        supported_signals=frozenset({"S4", "R5"}),
+        complete_signals=frozenset({"S4", "R5"}),
         not_evaluable_signals=frozenset(),
-        columns=("native_id", "S4"),
-        field_map={"S4": ("S4",)},
+        columns=("native_id", "S4", "files"),
+        field_map={"S4": ("S4",), "R5": ("files",)},
         source_uri=SOURCE_URI,
         observed_at=OBSERVED_AT,
         form_map={"S4": {"S4": "S4.subject"}},
@@ -235,6 +241,14 @@ def test_identity_join_scores_the_exact_production_universe_and_retains_missing_
             "source_join_column": "native_id",
             "xwalk_join_column": "acc",
             "xwalk_source_key_column": "acc",
+            "sidecar": {
+                "path": str(sidecar_path),
+                "table": "record_files",
+                "source_join_column": "native_id",
+                "sidecar_join_column": "native_id",
+                "value_column": "file_name",
+                "output_column": "files",
+            },
         },
         expected_input_records=2,
     )
@@ -243,7 +257,7 @@ def test_identity_join_scores_the_exact_production_universe_and_retains_missing_
     rows = {row["record_id"]: row for row in csv.DictReader(output.open())}
     assert set(rows) == {"production-a", "production-missing"}
     assert rows["production-a"]["source_record_key"] == "native-a"
-    assert rows["production-a"]["total_score"] == "4"
+    assert rows["production-a"]["total_score"] == "8"
     assert int(rows["production-missing"]["source_missing_mask"]) > 0
     assert manifest["counts"]["input_records"] == 2
     assert manifest["snapshot"]["identity_join"]["repository_label"] == "Fixture"

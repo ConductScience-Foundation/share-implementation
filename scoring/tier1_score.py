@@ -377,8 +377,11 @@ def run_repo(*, repo: str, snapshot_path: str, table: str, scorer: RepoScorer,
             "xwalk_join_column",
             "xwalk_source_key_column",
         }
-        if set(identity_join) != required:
-            raise ValueError(f"{repo}: identity_join fields must be {sorted(required)}")
+        identity_fields = set(identity_join)
+        if identity_fields not in (required, required | {"sidecar"}):
+            raise ValueError(
+                f"{repo}: identity_join requires {sorted(required)} and optional sidecar"
+            )
         identifiers = [
             table,
             identity_join["source_join_column"],
@@ -386,6 +389,30 @@ def run_repo(*, repo: str, snapshot_path: str, table: str, scorer: RepoScorer,
             identity_join["xwalk_source_key_column"],
             *source_cols,
         ]
+        sidecar = identity_join.get("sidecar")
+        if sidecar:
+            sidecar_required = {
+                "path",
+                "table",
+                "source_join_column",
+                "sidecar_join_column",
+                "value_column",
+                "output_column",
+            }
+            if set(sidecar) != sidecar_required:
+                raise ValueError(
+                    f"{repo}: identity_join.sidecar fields must be {sorted(sidecar_required)}"
+                )
+            identifiers.extend(
+                sidecar[key]
+                for key in (
+                    "table",
+                    "source_join_column",
+                    "sidecar_join_column",
+                    "value_column",
+                    "output_column",
+                )
+            )
         if not all(
             isinstance(value, str)
             and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", value)
@@ -397,7 +424,29 @@ def run_repo(*, repo: str, snapshot_path: str, table: str, scorer: RepoScorer,
         source_join = identity_join["source_join_column"]
         xwalk_join = identity_join["xwalk_join_column"]
         source_key = identity_join["xwalk_source_key_column"]
-        projection = ", ".join(f's."{column}"' for column in source_cols)
+        sidecar_join = ""
+        if sidecar:
+            sidecar_path = str(sidecar["path"]).replace("'", "''")
+            con.execute(f"ATTACH '{sidecar_path}' AS sidecar_db (READ_ONLY)")
+            sidecar_join = f'''
+              LEFT JOIN (
+                SELECT
+                  "{sidecar['sidecar_join_column']}" AS join_key,
+                  to_json(list("{sidecar['value_column']}" ORDER BY "{sidecar['value_column']}")) AS sidecar_value
+                FROM sidecar_db."{sidecar['table']}"
+                GROUP BY 1
+              ) AS f
+                ON lower(regexp_replace(CAST(s."{sidecar['source_join_column']}" AS VARCHAR), '^doi:', '')) =
+                   lower(regexp_replace(CAST(f.join_key AS VARCHAR), '^doi:', ''))
+            '''
+        projection = ", ".join(
+            (
+                f'f.sidecar_value AS "{column}"'
+                if sidecar and column == sidecar["output_column"]
+                else f's."{column}"'
+            )
+            for column in source_cols
+        )
         query = f'''
           SELECT
             x.record_id AS __production_record_id,
@@ -407,6 +456,7 @@ def run_repo(*, repo: str, snapshot_path: str, table: str, scorer: RepoScorer,
           LEFT JOIN "{table}" AS s
             ON lower(regexp_replace(CAST(s."{source_join}" AS VARCHAR), '^doi:', '')) =
                lower(regexp_replace(CAST(x."{xwalk_join}" AS VARCHAR), '^doi:', ''))
+          {sidecar_join}
           WHERE x.repository = ?
         '''
         select_cols = ["__production_record_id", "__source_record_key", *source_cols]
