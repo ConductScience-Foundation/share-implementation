@@ -2,6 +2,20 @@
 
 All notable changes to `share-implementation` are documented here.
 
+## [0.6.0] - 2026-07-17
+
+### Added
+
+- Adopted the versioned SHARE 1-style interpretability plan for the
+  `2.0.0-beta.2` rubric and `0.4.0` score release: repository-native equivalent
+  evidence forms, explicit terminal-state semantics, and verifiable evidence
+  pointers across all 25 signals.
+
+### Changed
+
+- Reserved rich policy contract `2.0.0` for the one-time compatibility-plus-R
+  baseline while preserving the published `0.3.0` / `2.0.0-beta.1` identities.
+
 ## [0.5.0] - 2026-07-16
 
 ### Added
