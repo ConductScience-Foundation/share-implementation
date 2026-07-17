@@ -1,0 +1,46 @@
+{
+  "$schema": "https://sharescore.org/schemas/pledge-v2.0.0-beta.1.json",
+  "pledge_version": "2.0.0-beta.1",
+  "status": "community_assessed",
+  "source_kind": "rich re-harvest",
+  "contract": {
+    "rubric_version": "2.0.0-beta.1",
+    "semantic_contract_sha256": "f0560741d2014d541a6a5f322985613e92b5c997d4128145f64c7b915e9438a8"
+  },
+  "repository": {
+    "id": "clinicaltrials",
+    "label": "ClinicalTrials.gov"
+  },
+  "supported_signals": [
+    "S1",
+    "S2",
+    "S4",
+    "S5",
+    "H1",
+    "H4",
+    "H5",
+    "A1",
+    "E1",
+    "E3"
+  ],
+  "supported_count": 10,
+  "ceiling": {
+    "denominator": 25,
+    "points_per_signal": 4,
+    "max_possible_score": 40,
+    "note": "R1-R5 unsupported in 0.3.0 (deferred to 0.4.0)"
+  },
+  "coverage_0_3_0": {
+    "eligible": 570636,
+    "scored": 570628,
+    "not_evaluable": 8,
+    "unsupported": 0
+  },
+  "provenance_note": "captured_signals derived from populated rich-harvest columns; no over-claiming.",
+  "buckets_supported": [
+    "Access",
+    "Engagement",
+    "Harmonization",
+    "Stewardship"
+  ]
+}

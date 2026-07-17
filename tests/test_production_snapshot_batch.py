@@ -61,7 +61,7 @@ def _kwargs(tmp_path, input_path, *, expected_count, suffix="one"):
 
 def test_scorer_identity_is_bound_to_the_frozen_adapter_transport():
     assert batch_module.scorer_identity()["sha256"] == (
-        "a237b3b5d76d709e009adbbcf0f845bff5f82f74687cf4ebbe43fb4643105ca7"
+        "2b17c2b3e4c7f3fcbe15ce177a8eeabbf7eb1aa22e02f588fbf47210fe7f3cd4"
     )
 
 

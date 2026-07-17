@@ -1,0 +1,739 @@
+{
+  "manifest_version": "1.0.0",
+  "map": {
+    "name": "share2-interpretability-map",
+    "version": "1.0.0",
+    "rubric_version": "2.0.0-beta.2",
+    "profile": "medium-broad",
+    "mechanism": "repository-native anyOf concept equivalence",
+    "points_per_present_signal": 4,
+    "terminal_states": [
+      {
+        "id": "present",
+        "score_points": 4,
+        "requirement": "At least one approved form is observed and a positive evidence receipt is emitted."
+      },
+      {
+        "id": "absent",
+        "score_points": 0,
+        "requirement": "The expected source was completely inspected and no approved form was observed."
+      },
+      {
+        "id": "source_missing",
+        "score_points": 0,
+        "requirement": "The expected source is unavailable or incomplete."
+      },
+      {
+        "id": "not_evaluable",
+        "score_points": 0,
+        "requirement": "The concept cannot be assessed for this record."
+      },
+      {
+        "id": "unsupported",
+        "score_points": 0,
+        "requirement": "The repository adapter cannot express the concept."
+      },
+      {
+        "id": "failed",
+        "score_points": 0,
+        "requirement": "Rule execution failed."
+      }
+    ],
+    "positive_evidence_receipt": {
+      "required": [
+        "form_id",
+        "source_uri",
+        "locator",
+        "observed_at",
+        "mapping_version"
+      ],
+      "optional": [
+        "content_sha256"
+      ],
+      "mapping_version": "1.0.0",
+      "requirements": [
+      "form_id MUST identify one approved form on the matched rule.",
+      "source_uri MUST identify the inspected source.",
+      "locator MUST identify the native field, filename, relation, or policy evidence.",
+      "observed_at MUST be an ISO 8601 timestamp.",
+      "mapping_version MUST equal the version of this interpretability map.",
+      "content_sha256, when present, MUST be a lowercase 64-character SHA-256 digest.",
+        "One evidence receipt MAY satisfy multiple signals only when it independently proves each concept.",
+        "Repository policy MAY prove repository-enforced properties but MUST NOT prove depositor-agency signals."
+      ]
+    },
+    "rules": [
+      {
+        "id": "S1.medium-broad.v1",
+        "signal_id": "S1",
+        "name": "Geographic Context",
+        "decision": "Geographic context is documented through geospatial coordinates, a named place, spatial terms, or geographic coverage.",
+        "match": "anyOf",
+        "evidence_requirement": "positive_receipt",
+        "forms": [
+          {
+            "id": "S1.coordinates",
+            "description": "A geospatial bounding box or coordinates."
+          },
+          {
+            "id": "S1.place",
+            "description": "A named place, region, or country."
+          },
+          {
+            "id": "S1.spatial-keyword",
+            "description": "A spatial keyword."
+          },
+          {
+            "id": "S1.coverage-text",
+            "description": "Geographic coverage in a description or custom field."
+          }
+        ]
+      },
+      {
+        "id": "S2.medium-broad.v1",
+        "signal_id": "S2",
+        "name": "Temporal Context",
+        "decision": "A collection period, study period, temporal range, or other temporal coverage beyond a bare publication date is documented.",
+        "match": "anyOf",
+        "evidence_requirement": "positive_receipt",
+        "forms": [
+          {
+            "id": "S2.temporal-range",
+            "description": "A temporal coverage range."
+          },
+          {
+            "id": "S2.collection-period",
+            "description": "A data-collection period."
+          },
+          {
+            "id": "S2.study-period",
+            "description": "A study period."
+          },
+          {
+            "id": "S2.coverage-text",
+            "description": "A time span in a description or custom field."
+          }
+        ],
+        "exclusions": [
+          "A bare publication date does not prove temporal coverage."
+        ]
+      },
+      {
+        "id": "S3.medium-broad.v1",
+        "signal_id": "S3",
+        "name": "Contributor Roles",
+        "decision": "A contributor role, contributor-type distinction, or named data steward is documented beyond a bare creator list.",
+        "match": "anyOf",
+        "evidence_requirement": "positive_receipt",
+        "forms": [
+          {
+            "id": "S3.credit-role",
+            "description": "A CRediT role."
+          },
+          {
+            "id": "S3.role-label",
+            "description": "A contributor role label such as PI, data collector, curator, or maintainer."
+          },
+          {
+            "id": "S3.contributor-type",
+            "description": "An author-versus-contributor or equivalent type distinction."
+          },
+          {
+            "id": "S3.named-steward",
+            "description": "A named data steward or maintainer."
+          }
+        ],
+        "exclusions": [
+          "A bare creator or author list without roles or a contributor distinction does not count."
+        ]
+      },
+      {
+        "id": "S4.medium-broad.v1",
+        "signal_id": "S4",
+        "name": "Subject Classification",
+        "decision": "Subjects, keywords, tags, categories, recognized classification codes, or a discipline or topic are present.",
+        "match": "anyOf",
+        "evidence_requirement": "positive_receipt",
+        "forms": [
+          {
+            "id": "S4.subject",
+            "description": "A subject field."
+          },
+          {
+            "id": "S4.keyword-tag",
+            "description": "A keyword or tag."
+          },
+          {
+            "id": "S4.category",
+            "description": "A category."
+          },
+          {
+            "id": "S4.classification-code",
+            "description": "A recognized classification such as FOS, OECD, or MeSH."
+          },
+          {
+            "id": "S4.discipline-topic",
+            "description": "A discipline or topic field."
+          }
+        ]
+      },
+      {
+        "id": "S5.medium-broad.v1",
+        "signal_id": "S5",
+        "name": "Ethical Transparency",
+        "decision": "An ethics, consent, data-use, sensitive-data, or explicit no-approval-required statement is documented.",
+        "match": "anyOf",
+        "evidence_requirement": "positive_receipt",
+        "forms": [
+          {
+            "id": "S5.ethics-irb",
+            "description": "An ethics or IRB statement."
+          },
+          {
+            "id": "S5.consent",
+            "description": "A consent statement."
+          },
+          {
+            "id": "S5.data-use-agreement",
+            "description": "A data-use agreement."
+          },
+          {
+            "id": "S5.sensitive-data-note",
+            "description": "A sensitive-data handling note."
+          },
+          {
+            "id": "S5.no-approval-required",
+            "description": "An explicit declaration that ethics approval was not required."
+          }
+        ]
+      },
+      {
+        "id": "H1.medium-broad.v1",
+        "signal_id": "H1",
+        "name": "Methods Documentation",
+        "decision": "Methods or procedures are documented in a methods section, protocol, procedural README or wiki, methodology field, data dictionary, or codebook.",
+        "match": "anyOf",
+        "evidence_requirement": "positive_receipt",
+        "forms": [
+          {
+            "id": "H1.methods-section",
+            "description": "A methods section."
+          },
+          {
+            "id": "H1.linked-protocol",
+            "description": "An inline protocol or linked protocol DOI."
+          },
+          {
+            "id": "H1.procedural-documentation",
+            "description": "A README or wiki that contains procedures."
+          },
+          {
+            "id": "H1.methodology-field",
+            "description": "A methodology field."
+          },
+          {
+            "id": "H1.procedural-codebook",
+            "description": "A data dictionary or codebook that documents generation or procedural methods."
+          }
+        ],
+        "exclusions": [
+          "A documentation filename without procedural content proves R1, not H1."
+        ]
+      },
+      {
+        "id": "H2.medium-broad.v1",
+        "signal_id": "H2",
+        "name": "Contributor PID",
+        "decision": "At least one contributor has an ORCID, ISNI, or other recognized persistent person identifier.",
+        "match": "anyOf",
+        "evidence_requirement": "positive_receipt",
+        "forms": [
+          {
+            "id": "H2.orcid",
+            "description": "An ORCID."
+          },
+          {
+            "id": "H2.isni",
+            "description": "An ISNI."
+          },
+          {
+            "id": "H2.recognized-person-pid",
+            "description": "Another recognized persistent author identifier."
+          }
+        ]
+      },
+      {
+        "id": "H3.medium-broad.v1",
+        "signal_id": "H3",
+        "name": "Organization PID",
+        "decision": "At least one affiliation has a publicly resolvable organization identifier, directly or after deterministic entity resolution.",
+        "match": "anyOf",
+        "evidence_requirement": "positive_receipt",
+        "forms": [
+          {
+            "id": "H3.ror",
+            "description": "A ROR identifier."
+          },
+          {
+            "id": "H3.grid",
+            "description": "A GRID identifier."
+          },
+          {
+            "id": "H3.ringgold",
+            "description": "A Ringgold identifier."
+          },
+          {
+            "id": "H3.crossref-funder-id",
+            "description": "A Crossref Funder ID."
+          },
+          {
+            "id": "H3.resolved-affiliation-pid",
+            "description": "Plain affiliation text deterministically resolved to a public organization PID."
+          }
+        ],
+        "exclusions": [
+          "Plain affiliation text without deterministic resolution to a PID does not count."
+        ]
+      },
+      {
+        "id": "H4.medium-broad.v1",
+        "signal_id": "H4",
+        "name": "Bibliographic References",
+        "decision": "A references list, structured citation relationship, or bibliography is present.",
+        "match": "anyOf",
+        "evidence_requirement": "positive_receipt",
+        "forms": [
+          {
+            "id": "H4.reference-list",
+            "description": "A references or citations list."
+          },
+          {
+            "id": "H4.citation-relation",
+            "description": "A cites, isCitedBy, references, or equivalent structured relation."
+          },
+          {
+            "id": "H4.bibliography",
+            "description": "A bibliography."
+          }
+        ]
+      },
+      {
+        "id": "H5.medium-broad.v1",
+        "signal_id": "H5",
+        "name": "Description Quality",
+        "decision": "A substantive, non-boilerplate abstract or description contains at least 100 meaningful characters after markup normalization.",
+        "match": "anyOf",
+        "evidence_requirement": "positive_receipt",
+        "forms": [
+          {
+            "id": "H5.substantive-description",
+            "description": "A non-boilerplate abstract or description with at least 100 meaningful characters after markup normalization."
+          }
+        ]
+      },
+      {
+        "id": "A1.medium-broad.v1",
+        "signal_id": "A1",
+        "name": "Open Access Status",
+        "decision": "A public or open flag, accessible data endpoint, explicit open-access field, or authoritative unrestricted-access repository policy proves open access.",
+        "match": "anyOf",
+        "evidence_requirement": "positive_receipt",
+        "forms": [
+          {
+            "id": "A1.open-flag",
+            "description": "A public or open flag."
+          },
+          {
+            "id": "A1.data-endpoint",
+            "description": "An accessible data endpoint."
+          },
+          {
+            "id": "A1.open-access-field",
+            "description": "An explicit open-access field."
+          },
+          {
+            "id": "A1.repository-policy",
+            "description": "An authoritative repository policy proving unrestricted access for this record."
+          }
+        ],
+        "exclusions": [
+          "A landing page without accessible data does not count."
+        ]
+      },
+      {
+        "id": "A2.medium-broad.v1",
+        "signal_id": "A2",
+        "name": "License Clarity",
+        "decision": "An SPDX identifier, recognized license name or URL, or unambiguous rights statement deterministically identifies a data license.",
+        "match": "anyOf",
+        "evidence_requirement": "positive_receipt",
+        "forms": [
+          {
+            "id": "A2.spdx",
+            "description": "An SPDX license identifier."
+          },
+          {
+            "id": "A2.license-name",
+            "description": "A recognized license name."
+          },
+          {
+            "id": "A2.license-url",
+            "description": "A recognized license URL."
+          },
+          {
+            "id": "A2.normalized-rights",
+            "description": "An unambiguous rights statement deterministically normalized to a data license."
+          }
+        ],
+        "exclusions": [
+          "Generic rights text or unspecified terms do not count."
+        ]
+      },
+      {
+        "id": "A3.medium-broad.v1",
+        "signal_id": "A3",
+        "name": "License Permissiveness",
+        "decision": "The identified license is a recognized open-reuse license and is not restrictive, custom, missing, noncommercial, or no-derivatives.",
+        "match": "anyOf",
+        "evidence_requirement": "positive_receipt",
+        "forms": [
+          {
+            "id": "A3.cc0",
+            "description": "A CC0 license."
+          },
+          {
+            "id": "A3.cc-by",
+            "description": "A CC BY license."
+          },
+          {
+            "id": "A3.osi-license",
+            "description": "An OSI-approved license such as MIT, Apache, or BSD."
+          },
+          {
+            "id": "A3.public-domain",
+            "description": "A public-domain dedication or mark."
+          },
+          {
+            "id": "A3.other-open-reuse-license",
+            "description": "Another CC- or OSI-recognized open-reuse license without NC or ND terms."
+          }
+        ],
+        "exclusions": [
+          "Restrictive, custom, missing, NC, and ND terms do not count."
+        ]
+      },
+      {
+        "id": "A4.medium-broad.v1",
+        "signal_id": "A4",
+        "name": "No Embargo",
+        "decision": "The data are marked not embargoed or available now, or the embargo date is absent or in the past.",
+        "match": "anyOf",
+        "evidence_requirement": "positive_receipt",
+        "forms": [
+          {
+            "id": "A4.not-embargoed",
+            "description": "An explicit not-embargoed flag."
+          },
+          {
+            "id": "A4.available-now",
+            "description": "An explicit available-now state."
+          },
+          {
+            "id": "A4.no-embargo-date",
+            "description": "No embargo date is declared."
+          },
+          {
+            "id": "A4.past-embargo-date",
+            "description": "The embargo date is in the past at observation time."
+          }
+        ]
+      },
+      {
+        "id": "A5.medium-broad.v1",
+        "signal_id": "A5",
+        "name": "Format Openness",
+        "decision": "At least one actual data file uses an open or non-proprietary format, or a source-backed declaration identifies such a data format.",
+        "match": "anyOf",
+        "evidence_requirement": "positive_receipt",
+        "forms": [
+          {
+            "id": "A5.open-data-file",
+            "description": "An actual data file has an open or non-proprietary format."
+          },
+          {
+            "id": "A5.declared-open-data-format",
+            "description": "A source-backed declaration identifies an open data format."
+          },
+          {
+            "id": "A5.document-data-pdf",
+            "description": "A PDF when the research object itself is document data."
+          }
+        ],
+        "exclusions": [
+          "PDF is not a blanket open-data format."
+        ]
+      },
+      {
+        "id": "R1.medium-broad.v1",
+        "signal_id": "R1",
+        "name": "Documentation Artifact",
+        "decision": "A README, documentation file, docs folder, data dictionary, codebook, user guide, protocol file, or project wiki is present.",
+        "match": "anyOf",
+        "evidence_requirement": "positive_receipt",
+        "forms": [
+          {
+            "id": "R1.readme",
+            "description": "A README."
+          },
+          {
+            "id": "R1.documentation-file",
+            "description": "A documentation.* file."
+          },
+          {
+            "id": "R1.docs-folder",
+            "description": "A docs/ folder."
+          },
+          {
+            "id": "R1.data-dictionary",
+            "description": "A data dictionary."
+          },
+          {
+            "id": "R1.codebook",
+            "description": "A codebook."
+          },
+          {
+            "id": "R1.user-guide",
+            "description": "A user guide."
+          },
+          {
+            "id": "R1.protocol-file",
+            "description": "A protocol file."
+          },
+          {
+            "id": "R1.project-wiki",
+            "description": "A project wiki."
+          }
+        ]
+      },
+      {
+        "id": "R2.medium-broad.v1",
+        "signal_id": "R2",
+        "name": "Analysis Code Shipped",
+        "decision": "A recognized source-code or notebook file, scripts or code folder, or linked code repository is present.",
+        "match": "anyOf",
+        "evidence_requirement": "positive_receipt",
+        "forms": [
+          {
+            "id": "R2.code-file",
+            "description": "A recognized code or notebook file."
+          },
+          {
+            "id": "R2.code-folder",
+            "description": "A scripts/ or code/ folder."
+          },
+          {
+            "id": "R2.linked-code-repository",
+            "description": "A linked code repository."
+          }
+        ]
+      },
+      {
+        "id": "R3.medium-broad.v1",
+        "signal_id": "R3",
+        "name": "Package Manifest",
+        "decision": "A recognized dependency, environment, container, package, lock, build, or declared package manifest is present.",
+        "match": "anyOf",
+        "evidence_requirement": "positive_receipt",
+        "forms": [
+          {
+            "id": "R3.requirements-file",
+            "description": "A requirements.txt or equivalent dependency file."
+          },
+          {
+            "id": "R3.environment-file",
+            "description": "An environment.yml or equivalent environment file."
+          },
+          {
+            "id": "R3.container-file",
+            "description": "A Dockerfile or equivalent container definition."
+          },
+          {
+            "id": "R3.package-manifest",
+            "description": "A DESCRIPTION, package.json, lockfile, or equivalent package inventory."
+          },
+          {
+            "id": "R3.python-project",
+            "description": "A setup.cfg or pyproject.toml."
+          },
+          {
+            "id": "R3.declared-manifest",
+            "description": "A source-backed declared package manifest."
+          }
+        ]
+      },
+      {
+        "id": "R4.medium-broad.v1",
+        "signal_id": "R4",
+        "name": "Transparent Packaging",
+        "decision": "Files are individually listed or archive members are browsable or extractable with visible contents rather than an opaque undocumented blob.",
+        "match": "anyOf",
+        "evidence_requirement": "positive_receipt",
+        "forms": [
+          {
+            "id": "R4.individual-file-list",
+            "description": "Files are individually listed."
+          },
+          {
+            "id": "R4.archive-member-listing",
+            "description": "Archive members are browsable or extractable with visible contents."
+          }
+        ],
+        "exclusions": [
+          "A single opaque undocumented blob does not count."
+        ]
+      },
+      {
+        "id": "R5.medium-broad.v1",
+        "signal_id": "R5",
+        "name": "Meaningful Filenames",
+        "decision": "At least one human-readable descriptive filename has a basename of four or more characters and is not generic, hashed, UUID-like, or accession-only.",
+        "match": "anyOf",
+        "evidence_requirement": "positive_receipt",
+        "forms": [
+          {
+            "id": "R5.meaningful-filename",
+            "description": "A human-readable descriptive basename of at least four characters."
+          }
+        ],
+        "exclusions": [
+          "Generic numbered names, hashes, UUIDs, and opaque accession-only strings do not count."
+        ]
+      },
+      {
+        "id": "E1.medium-broad.v1",
+        "signal_id": "E1",
+        "name": "Related Publication",
+        "decision": "A linked article DOI, publication relationship, or journal reference is present.",
+        "match": "anyOf",
+        "evidence_requirement": "positive_receipt",
+        "forms": [
+          {
+            "id": "E1.article-doi",
+            "description": "A linked article DOI."
+          },
+          {
+            "id": "E1.publication-relation",
+            "description": "An isSupplementTo, isReferencedBy, or equivalent publication relation."
+          },
+          {
+            "id": "E1.journal-reference",
+            "description": "A journal reference."
+          }
+        ]
+      },
+      {
+        "id": "E2.medium-broad.v1",
+        "signal_id": "E2",
+        "name": "Related Data",
+        "decision": "A linked dataset, data relationship, or derivation or part-of relationship to another dataset is present.",
+        "match": "anyOf",
+        "evidence_requirement": "positive_receipt",
+        "forms": [
+          {
+            "id": "E2.linked-dataset",
+            "description": "A linked dataset."
+          },
+          {
+            "id": "E2.data-relation",
+            "description": "A related identifier to other data."
+          },
+          {
+            "id": "E2.derivation-relation",
+            "description": "An isDerivedFrom, isPartOf, or equivalent dataset relation."
+          }
+        ]
+      },
+      {
+        "id": "E3.medium-broad.v1",
+        "signal_id": "E3",
+        "name": "Funding Information",
+        "decision": "A funder name, grant or award number, funding statement, or persistent funder identifier is present.",
+        "match": "anyOf",
+        "evidence_requirement": "positive_receipt",
+        "forms": [
+          {
+            "id": "E3.funder-name",
+            "description": "A funder name."
+          },
+          {
+            "id": "E3.grant-award",
+            "description": "A grant or award number."
+          },
+          {
+            "id": "E3.funding-statement",
+            "description": "A funding statement."
+          },
+          {
+            "id": "E3.funder-pid",
+            "description": "A persistent funder identifier."
+          }
+        ]
+      },
+      {
+        "id": "E4.medium-broad.v1",
+        "signal_id": "E4",
+        "name": "Version Tracking",
+        "decision": "A version field, versioned DOI series, revision history, or changelog is present.",
+        "match": "anyOf",
+        "evidence_requirement": "positive_receipt",
+        "forms": [
+          {
+            "id": "E4.version-field",
+            "description": "A version field."
+          },
+          {
+            "id": "E4.versioned-doi",
+            "description": "A versioned DOI series."
+          },
+          {
+            "id": "E4.revision-history",
+            "description": "A revision history or changelog."
+          }
+        ]
+      },
+      {
+        "id": "E5.medium-broad.v1",
+        "signal_id": "E5",
+        "name": "Community Standard Compliance",
+        "decision": "A domain standard, repository-enforced standard, or source-backed standardized metadata profile is documented.",
+        "match": "anyOf",
+        "evidence_requirement": "positive_receipt",
+        "forms": [
+          {
+            "id": "E5.domain-standard",
+            "description": "A declared domain standard such as BIDS, MIAME/MINSEQE, CDISC, Darwin Core, DICOM, or ISA-Tab."
+          },
+          {
+            "id": "E5.repository-standard",
+            "description": "A repository-enforced domain standard."
+          },
+          {
+            "id": "E5.metadata-profile",
+            "description": "A source-backed standardized metadata profile such as a DataCite profile."
+          }
+        ],
+        "exclusions": [
+          "Generic schema.org Dataset typing alone does not prove community-standard compliance."
+        ]
+      }
+    ]
+  },
+  "fingerprints": {
+    "evaluation_signal_id_sha256": "2d71498895ccafbca8bcb80122f165222f9b7baa4809a41cf0903d099a29e012",
+    "semantic_map_sha256": "e785a36d1bf74da4344850b307b0eb54728636010fe1ae862bab1b8f5109e142"
+  },
+  "source": {
+    "decision_record": "docs/plans/tier1/share2-interpretability-map.md",
+    "repository": "https://github.com/ConductScience-Foundation/share-implementation"
+  }
+}

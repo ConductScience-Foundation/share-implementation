@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/ConductScience-Foundation/share-implementation/master/contracts/share-score-evidence-1.0.0.json",
+  "title": "SHARE Score Evidence Sidecar Record",
+  "description": "Canonical positive-evidence sidecar for a single SHARE score record.",
+  "x-evidence-contract-version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "evidence_contract",
+    "interpretability_map",
+    "record_id",
+    "signals"
+  ],
+  "properties": {
+    "evidence_contract": {
+      "const": {
+        "name": "share-score-evidence",
+        "version": "1.0.0"
+      }
+    },
+    "interpretability_map": {
+      "const": {
+        "name": "share2-interpretability-map",
+        "version": "1.0.0"
+      }
+    },
+    "record_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "signals": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[SHARE][1-5]$": {
+          "$ref": "#/$defs/present_signal"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "present_signal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "evidence"],
+      "properties": {
+        "state": { "const": "present" },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/receipt" }
+        }
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form_id",
+        "kind",
+        "source_uri",
+        "locator",
+        "observed_at",
+        "mapping_version",
+        "content_sha256",
+        "note"
+      ],
+      "properties": {
+        "form_id": {
+          "type": "string",
+          "pattern": "^[SHARE][1-5]\\.[a-z0-9][a-z0-9-]*$"
+        },
+        "kind": {
+          "enum": [
+            "source_field",
+            "source_file",
+            "api_response",
+            "detector",
+            "policy",
+            "other"
+          ]
+        },
+        "source_uri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "mapping_version": { "const": "1.0.0" },
+        "content_sha256": {
+          "anyOf": [
+            { "type": "null" },
+            { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+          ]
+        },
+        "note": {
+          "anyOf": [
+            { "type": "null" },
+            { "type": "string", "minLength": 1 }
+          ]
+        }
+      }
+    }
+  }
+}
