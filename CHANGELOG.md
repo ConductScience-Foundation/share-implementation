@@ -2,6 +2,15 @@
 
 All notable changes to `share-implementation` are documented here.
 
+## [0.6.1] - 2026-07-17
+
+### Changed
+
+- Integrated OSF production evidence into the Tier-1 pledge registry for the
+  SHARE 2.0 `0.4.0` compatibility-plus-R path: 20 supported signals, ceiling
+  80, snapshot-backed evidence manifests, and the frozen production-universe
+  guardrail preserved.
+
 ## [0.6.0] - 2026-07-17
 
 ### Added

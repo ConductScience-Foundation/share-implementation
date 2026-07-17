@@ -1,30 +1,78 @@
 {
-  "$schema": "https://sharescore.org/schemas/pledge-v2.0.0-beta.1.json",
-  "pledge_version": "2.0.0-beta.1",
+  "$schema": "https://sharescore.org/schemas/pledge-v2.0.0-beta.2.json",
+  "pledge_version": "2.0.0-beta.2",
   "status": "community_assessed",
-  "source_kind": "rich re-harvest",
+  "source_kind": "rich re-harvest + R (compatibility baseline)",
   "contract": {
-    "rubric_version": "2.0.0-beta.1",
-    "semantic_contract_sha256": "f0560741d2014d541a6a5f322985613e92b5c997d4128145f64c7b915e9438a8"
+    "rubric_version": "2.0.0-beta.2",
+    "semantic_contract_sha256": "18a7ad85ce8e31cee4d5a9d1b8149bb3a41eea6c82e60eb3cf9cc5a0cd156779",
+    "interpretability_map_version": "1.0.0"
   },
   "repository": {
     "id": "osf",
     "label": "OSF"
   },
-  "supported_signals": [],
-  "supported_count": 0,
+  "supported_signals": [
+    "S1",
+    "S3",
+    "S4",
+    "H1",
+    "H2",
+    "H3",
+    "H5",
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "E1",
+    "E2",
+    "E4"
+  ],
+  "supported_count": 20,
+  "unsupported_signals": [
+    "S2",
+    "S5",
+    "H4",
+    "E3",
+    "E5"
+  ],
   "ceiling": {
     "denominator": 25,
     "points_per_signal": 4,
-    "max_possible_score": 0,
-    "note": "R1-R5 unsupported in 0.3.0 (deferred to 0.4.0)"
+    "max_possible_score": 80,
+    "note": "OSF direct API production adapter supports R1-R5 for the 0.4.0 compatibility-plus-R baseline."
   },
-  "coverage_0_3_0": {
+  "coverage_0_4_0": {
     "eligible": 1,
-    "scored": 0,
+    "scored": 1,
     "not_evaluable": 0,
-    "unsupported": 1
+    "unsupported": 0
   },
-  "provenance_note": "captured_signals derived from populated rich-harvest columns; no over-claiming.",
-  "buckets_supported": []
+  "source_artifacts": {
+    "snapshot": "C:\\Users\\Shuha\\projects\\misc\\share2-tier1\\snapshots\\osf.db",
+    "snapshot_sha256": "79242c067e094b18e674d3f81cb438456538b0fec09d292f94878559982d4232",
+    "source_manifest": "C:\\Users\\Shuha\\projects\\misc\\share2-tier1\\registry\\osf.source.json",
+    "evidence_manifest": "C:\\Users\\Shuha\\projects\\misc\\share2-tier1\\registry\\osf.pledge.json",
+    "provenance_manifest": "C:\\Users\\Shuha\\projects\\misc\\share2-tier1\\audit\\osf.provenance.json"
+  },
+  "provenance_note": "Supported set read from OSF production artifacts. Bulk OSF expansion rows stay out of the frozen 76,402,788-record universe and require a separate expansion release.",
+  "guardrails": [
+    "Do not change frozen eligible_record_count = 76,402,788.",
+    "Every present OSF production signal must have a source_uri and locator in registry/osf.pledge.json.",
+    "S1 is text-derived and remains flagged for community verification.",
+    "A1/A4 are policy/publication-state observations; keep reviewability through evidence pointers."
+  ],
+  "buckets_supported": [
+    "Access",
+    "Engagement",
+    "Harmonization",
+    "Reusability",
+    "Stewardship"
+  ]
 }

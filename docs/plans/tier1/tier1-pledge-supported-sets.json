@@ -1,10 +1,11 @@
 {
   "pledge_supported_sets": {
-    "rubric_version": "2.0.0-beta.1",
-    "release": "0.3.0-native",
-    "source_kind": "rich re-harvest",
-    "R_status": "unsupported (decoupled to 0.4.0)",
-    "note": "supported = signals the Tier-1 scorer can mark present; ceiling = supported_count*4. OpenAIRE S1/S3/E4 are not_evaluable (Agent 6), excluded from ceiling.",
+    "rubric_version": "2.0.0-beta.2",
+    "semantic_contract_sha256": "18a7ad85ce8e31cee4d5a9d1b8149bb3a41eea6c82e60eb3cf9cc5a0cd156779",
+    "release": "0.4.0-compatibility-plus-R",
+    "source_kind": "rich re-harvest + R where evidence is harvested",
+    "R_status": "repository-specific in 0.4.0; OSF direct API production adapter supports R1-R5, bulk expansion remains separate",
+    "note": "supported = signals the Tier-1 scorer can mark present; ceiling = supported_count*4. OpenAIRE S1/S3/E4 are not_evaluable (Agent 6), excluded from ceiling. Do not change frozen eligible_record_count = 76,402,788.",
     "repos": [
       {
         "repo": "edi",
@@ -128,13 +129,46 @@
       {
         "repo": "osf",
         "repo_label": "OSF",
-        "supported": [],
-        "supported_count": 0,
-        "ceiling": 0,
+        "supported": [
+          "S1",
+          "S3",
+          "S4",
+          "H1",
+          "H2",
+          "H3",
+          "H5",
+          "A1",
+          "A2",
+          "A3",
+          "A4",
+          "A5",
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "R5",
+          "E1",
+          "E2",
+          "E4"
+        ],
+        "supported_count": 20,
+        "ceiling": 80,
         "ceiling_verified": true,
-        "snapshot_present": false,
-        "R_decoupled": true,
-        "prod_target": 1
+        "snapshot_present": true,
+        "R_decoupled": false,
+        "prod_target": 1,
+        "release": "0.4.0",
+        "source_manifest": "C:\\Users\\Shuha\\projects\\misc\\share2-tier1\\registry\\osf.source.json",
+        "evidence_manifest": "C:\\Users\\Shuha\\projects\\misc\\share2-tier1\\registry\\osf.pledge.json",
+        "provenance_manifest": "C:\\Users\\Shuha\\projects\\misc\\share2-tier1\\audit\\osf.provenance.json",
+        "unsupported": [
+          "S2",
+          "S5",
+          "H4",
+          "E3",
+          "E5"
+        ],
+        "note": "Production record only. Bulk OSF expansion uses a separate universe-growth release and a 13-signal ceiling."
       },
       {
         "repo": "zenodo",
