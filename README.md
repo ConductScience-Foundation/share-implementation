@@ -2,7 +2,7 @@
 
 Reference scoring code and reproducibility artifacts for the SHARE framework.
 
-- Component version: `0.5.0`
+- Component version: `0.6.0`
 - Result contract: `1.0.0`
 - Candidate rubric: `2.0.0-beta.1`
 - Candidate status: validated candidate, not adopted, not live
@@ -251,7 +251,7 @@ Component `0.4.0` introduced a deterministic adapter for a restored PostgreSQL
 | Pledge mapping receipt | `1.0.0` | `5f5d759342b3b7d3b5a390aaabc3b714a84e077660961a558425b9f9dea246dc` |
 | OpenAIRE exact open-mapping registry | `1.0.0` | `e3eaae114b03d5235734c2b30facc4ca417949b5f1dce59f8b7d4a36e79da348` |
 | Deterministic adapter identity | `1.1.0` | `f9f2e23b6f98f5b782421756002fa3ecb8f3d9e3c7b2a40357d8ba4226f07604` |
-| Deterministic scorer identity | `0.5.0` | `a237b3b5d76d709e009adbbcf0f845bff5f82f74687cf4ebbe43fb4643105ca7` |
+| Deterministic scorer identity | `0.6.0` | `2b17c2b3e4c7f3fcbe15ce177a8eeabbf7eb1aa22e02f588fbf47210fe7f3cd4` |
 
 The source row must retain `records.id` and `records.repository`. Database `id`
 is used verbatim as both backend `record_id` and `source_record_key`; DOI,

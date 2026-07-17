@@ -50,6 +50,14 @@ from .normalized_production_snapshot import (
     _masks_from_states,
     terminal_status_code,
 )
+from .interpretability import (
+    EVIDENCE_CONTRACT_NAME,
+    EVIDENCE_CONTRACT_VERSION,
+    EVIDENCE_SCHEMA_FILE_SHA256,
+    RUBRIC_VERSION as BETA2_RUBRIC_VERSION,
+    load_beta2_rubric,
+    validate_evidence_bundle,
+)
 from .result_contract import (
     RESULT_CONTRACT_FILE_SHA256,
     build_canonical_result,
@@ -186,13 +194,20 @@ def _check_row(
         raise ValidationError(f"{rid}: bucket sum != total")
 
     # Digest recomputes deterministically from the reused primitive.
+    evidence_sha256 = row["evidence_sha256"] or None
+    evidence_ref = row["evidence_ref"] or None
+    if (evidence_sha256 is None) != (evidence_ref is None):
+        raise ValidationError(f"{rid}: evidence_ref and evidence_sha256 must be paired")
+    if evidence_sha256 is not None and f"sha256={evidence_sha256}" not in evidence_ref:
+        raise ValidationError(f"{rid}: evidence_ref does not bind evidence_sha256")
+
     digest = build_score_digest(
         score_run_id=row["score_run_id"], shard_index=shard_index, record_id=rid,
         source_record_key=row["source_record_key"], status=_STATUS_NAME[status_code],
         total_score=total, bucket_scores=bucket, supported_mask=supported,
         evaluable_mask=evaluable, passed_mask=passed,
         source_missing_mask=source_missing, failed_mask=failed,
-        evidence_sha256=None, error_code=None,
+        evidence_sha256=evidence_sha256, error_code=row["error_code"] or None,
     )
     if digest != row["score_digest"]:
         raise ValidationError(f"{rid}: score_digest mismatch")
@@ -226,7 +241,15 @@ def validate_repo(out_dir: Path, *, canonical_sample: int = 100_000) -> dict[str
     if man["csv_header"] != list(CSV_FIELDS):
         raise ValidationError(f"{repo}: manifest csv_header != CSV_FIELDS")
 
-    rubric_manifest = load_candidate_manifest()
+    rubric_version = man["rubric_version"]
+    if rubric_version == BETA2_RUBRIC_VERSION:
+        rubric_manifest = load_beta2_rubric()
+        supports_canonical_result_v1 = False
+    elif rubric_version == "2.0.0-beta.1":
+        rubric_manifest = load_candidate_manifest()
+        supports_canonical_result_v1 = True
+    else:
+        raise ValidationError(f"{repo}: unsupported rubric version {rubric_version!r}")
     total_rows = sum(s["row_count"] for s in man["shards"])
     do_all_canonical = total_rows <= canonical_sample
     canonical_stride = max(1, total_rows // canonical_sample) if total_rows else 1
@@ -235,6 +258,21 @@ def validate_repo(out_dir: Path, *, canonical_sample: int = 100_000) -> dict[str
     seen_ids: set[str] = set()
     canonical_checked = 0
     ordinal = 0
+    evidence_manifest = man.get("evidence")
+    evidence_by_shard: dict[int, dict[str, Any]] = {}
+    if rubric_version == BETA2_RUBRIC_VERSION:
+        expected_contract = {
+            "name": EVIDENCE_CONTRACT_NAME,
+            "version": EVIDENCE_CONTRACT_VERSION,
+            "schema_sha256": EVIDENCE_SCHEMA_FILE_SHA256,
+        }
+        if not isinstance(evidence_manifest, dict) or evidence_manifest.get("contract") != expected_contract:
+            raise ValidationError(f"{repo}: evidence contract identity mismatch")
+        evidence_by_shard = {
+            item["shard_index"]: item for item in evidence_manifest.get("sidecars", [])
+        }
+        if set(evidence_by_shard) != set(range(shard_count)):
+            raise ValidationError(f"{repo}: evidence sidecar partition is incomplete")
 
     for meta in man["shards"]:
         shard_path = out_dir / meta["uri"]
@@ -246,25 +284,74 @@ def validate_repo(out_dir: Path, *, canonical_sample: int = 100_000) -> dict[str
         if digest != meta["sha256"]:
             raise ValidationError(f"{repo}: {meta['uri']} sha256 mismatch")
 
+        evidence_stream = None
+        evidence_rows_here = 0
+        evidence_meta = evidence_by_shard.get(meta["shard_index"])
+        if evidence_meta is not None:
+            evidence_path = out_dir / evidence_meta["uri"]
+            if not evidence_path.exists():
+                raise ValidationError(f"{repo}: evidence sidecar {evidence_meta['uri']} is missing")
+            if evidence_path.stat().st_size != evidence_meta["byte_count"]:
+                raise ValidationError(f"{repo}: {evidence_meta['uri']} byte_count mismatch")
+            if _sha256_file(evidence_path) != evidence_meta["sha256"]:
+                raise ValidationError(f"{repo}: {evidence_meta['uri']} sha256 mismatch")
+            evidence_stream = evidence_path.open("rb")
+
         rows_here = 0
-        for row in _read_rows(shard_path):
-            do_canonical = do_all_canonical or (ordinal % canonical_stride == 0)
-            status = _check_row(
-                row, shard_index=meta["shard_index"], shard_count=shard_count,
-                manifest=rubric_manifest, do_canonical=do_canonical,
-            )
-            tally[status] += 1
-            if do_canonical:
-                canonical_checked += 1
-            rid = row["record_id"]
-            if rid in seen_ids:
-                raise ValidationError(f"{repo}: duplicate record_id {rid}")
-            seen_ids.add(rid)
-            rows_here += 1
-            ordinal += 1
+        try:
+            for row in _read_rows(shard_path):
+                do_canonical = supports_canonical_result_v1 and (
+                    do_all_canonical or (ordinal % canonical_stride == 0)
+                )
+                status = _check_row(
+                    row, shard_index=meta["shard_index"], shard_count=shard_count,
+                    manifest=rubric_manifest, do_canonical=do_canonical,
+                )
+                tally[status] += 1
+                if do_canonical:
+                    canonical_checked += 1
+                rid = row["record_id"]
+                if rid in seen_ids:
+                    raise ValidationError(f"{repo}: duplicate record_id {rid}")
+                seen_ids.add(rid)
+
+                evidence_sha256 = row["evidence_sha256"] or None
+                if evidence_sha256 is not None:
+                    if evidence_stream is None:
+                        raise ValidationError(f"{rid}: score row has no evidence sidecar")
+                    line = evidence_stream.readline()
+                    if not line or not line.endswith(b"\n"):
+                        raise ValidationError(f"{rid}: missing canonical evidence JSONL row")
+                    payload = line[:-1]
+                    if hashlib.sha256(payload).hexdigest() != evidence_sha256:
+                        raise ValidationError(f"{rid}: evidence payload digest mismatch")
+                    try:
+                        bundle = json.loads(payload)
+                        validate_evidence_bundle(bundle)
+                    except Exception as exc:
+                        raise ValidationError(f"{rid}: invalid evidence bundle: {exc}") from exc
+                    if bundle["record_id"] != rid:
+                        raise ValidationError(f"{rid}: evidence record_id mismatch")
+                    expected_ref = f"{evidence_meta['uri']}#sha256={evidence_sha256}"
+                    if row["evidence_ref"] != expected_ref:
+                        raise ValidationError(f"{rid}: evidence_ref mismatch")
+                    evidence_rows_here += 1
+
+                rows_here += 1
+                ordinal += 1
+            if evidence_stream is not None and evidence_stream.read(1):
+                raise ValidationError(f"{repo}: unreferenced evidence rows remain")
+        finally:
+            if evidence_stream is not None:
+                evidence_stream.close()
         if rows_here != meta["row_count"]:
             raise ValidationError(
                 f"{repo}: {meta['uri']} has {rows_here} rows, manifest says {meta['row_count']}")
+        if evidence_meta is not None and evidence_rows_here != evidence_meta["row_count"]:
+            raise ValidationError(
+                f"{repo}: {evidence_meta['uri']} has {evidence_rows_here} referenced rows, "
+                f"manifest says {evidence_meta['row_count']}"
+            )
 
     # Reconcile the live tally against the committed manifest counts.
     counts = man["counts"]
@@ -274,11 +361,16 @@ def validate_repo(out_dir: Path, *, canonical_sample: int = 100_000) -> dict[str
     dead = counts["dead_letter_rows"]
     if tally["scored"] + tally["unsupported"] + tally["not_evaluable"] + tally["failed"] + dead != counts["input_records"]:
         raise ValidationError(f"{repo}: reconciliation input != scored+unsup+not_eval+failed+dead")
+    if evidence_manifest is not None:
+        live_evidence_rows = sum(item["row_count"] for item in evidence_by_shard.values())
+        if evidence_manifest.get("row_count") != live_evidence_rows:
+            raise ValidationError(f"{repo}: evidence row_count does not reconcile")
 
     return {
         "repo": repo, "shards": shard_count, "rows": sum(tally.values()),
         "tally": tally, "dead_letter": dead, "canonical_checked": canonical_checked,
-        "canonical_full": do_all_canonical, "reconciled": True,
+        "canonical_full": supports_canonical_result_v1 and do_all_canonical,
+        "reconciled": True,
     }
 
 

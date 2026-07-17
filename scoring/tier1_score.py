@@ -40,6 +40,18 @@ from typing import Any, Callable, Mapping, Optional
 
 import duckdb
 
+from .interpretability import (
+    EVIDENCE_CONTRACT_NAME,
+    EVIDENCE_CONTRACT_VERSION,
+    EVIDENCE_SCHEMA_FILE_SHA256,
+    MAP_FILE_SHA256,
+    MAP_SEMANTIC_SHA256,
+    MAP_VERSION,
+    RUBRIC_FILE_SHA256,
+    RUBRIC_SEMANTIC_SHA256,
+    RuleDecision,
+    build_evidence_bundle,
+)
 from .normalized_production_snapshot import (
     STATUS_CODES,
     _masks_from_states,
@@ -176,11 +188,20 @@ def zenodo_states(row: Mapping[str, Any]) -> "OrderedDict[str, str]":
 # --------------------------------------------------------------------------- #
 class RepoScorer:
     def __init__(self, *, kind: str, id_col: str, columns: list[str],
-                 builder: Callable[[Mapping[str, Any]], "OrderedDict[str, str]"]):
+                 builder: Callable[[Mapping[str, Any]], Mapping[str, Any]],
+                 policy_version: str = "1.0.0", emit_evidence: bool = False,
+                 rubric_version: str = EXPECTED_RUBRIC_VERSION,
+                 supported_signals: Optional[frozenset[str]] = None,
+                 policy_sha256: Optional[str] = None):
         self.kind = kind
         self.id_col = id_col
         self.columns = columns
         self.builder = builder
+        self.policy_version = policy_version
+        self.emit_evidence = emit_evidence
+        self.rubric_version = rubric_version
+        self.supported_signals = supported_signals or frozenset()
+        self.policy_sha256 = policy_sha256
 
 
 def canonical_scorer(id_col: str, captured: list[str]) -> RepoScorer:
@@ -230,7 +251,11 @@ ZENODO_SCORER = RepoScorer(
 # CSV row assembly (reuses CSV_FIELDS + build_score_digest verbatim)
 # --------------------------------------------------------------------------- #
 def score_row(states: "OrderedDict[str, str]", *, record_id: str, score_run_id: str,
-              shard_index: int, source_record_key: Optional[str] = None) -> dict[str, Any]:
+              shard_index: int, source_record_key: Optional[str] = None,
+              evidence_ref: Optional[str] = None,
+              evidence_sha256: Optional[str] = None,
+              error_code: Optional[str] = None,
+              error_ref: Optional[str] = None) -> dict[str, Any]:
     source_key = record_id if source_record_key is None else source_record_key
     if not record_id or not source_key:
         raise ValueError("record_id and source_record_key must be non-empty")
@@ -248,7 +273,8 @@ def score_row(states: "OrderedDict[str, str]", *, record_id: str, score_run_id: 
         bucket_scores=bucket, supported_mask=masks["supported_mask"],
         evaluable_mask=masks["evaluable_mask"], passed_mask=masks["passed_mask"],
         source_missing_mask=masks["source_missing_mask"],
-        failed_mask=masks["failed_mask"], evidence_sha256=None, error_code=None,
+        failed_mask=masks["failed_mask"], evidence_sha256=evidence_sha256,
+        error_code=error_code,
     )
     return {
         "score_run_id": score_run_id, "record_id": record_id, "shard_index": shard_index,
@@ -258,8 +284,9 @@ def score_row(states: "OrderedDict[str, str]", *, record_id: str, score_run_id: 
         "engagement_score": bucket["E"], "supported_mask": masks["supported_mask"],
         "evaluable_mask": masks["evaluable_mask"], "passed_mask": masks["passed_mask"],
         "source_missing_mask": masks["source_missing_mask"], "failed_mask": masks["failed_mask"],
-        "evidence_ref": None, "evidence_sha256": None, "score_digest": digest,
-        "error_code": None, "error_ref": None,
+        "evidence_ref": evidence_ref, "evidence_sha256": evidence_sha256,
+        "score_digest": digest,
+        "error_code": error_code, "error_ref": error_ref,
     }
 
 
@@ -322,11 +349,18 @@ def run_repo(*, repo: str, snapshot_path: str, table: str, scorer: RepoScorer,
     streams = [p.with_name(p.name + ".partial").open("wb") for p in shard_paths]
     for s in streams:
         s.write(_csv_line(CSV_FIELDS))
+    evidence_paths = [
+        p.with_suffix(".evidence.jsonl") for p in shard_paths
+    ] if scorer.emit_evidence else []
+    evidence_streams = [
+        p.with_name(p.name + ".partial").open("wb") for p in evidence_paths
+    ]
 
     counts = {"input_records": 0, "terminal_rows": 0, "scored": 0, "unsupported": 0,
               "not_evaluable": 0, "failed": 0, "source_missing_records": 0,
               "dead_letter_rows": 0}
     per_shard_rows = [0] * shard_count
+    per_shard_evidence_rows = [0] * shard_count
     dead = out_dir / f"{repo}.dead-letter.jsonl"
     dead_stream = dead.open("wb")
 
@@ -351,10 +385,53 @@ def run_repo(*, repo: str, snapshot_path: str, table: str, scorer: RepoScorer,
                          "error_code": "missing_record_id",
                          "id_col": scorer.id_col}, separators=(",", ":")) + "\n").encode("utf-8"))
                     continue
-                states = scorer.builder(row)
                 shard = shard_index_for_id(rid, shard_count)
+                error_code = None
+                try:
+                    built = scorer.builder(row)
+                except Exception as exc:  # one malformed record must not abort 76M rows
+                    if not scorer.emit_evidence:
+                        raise
+                    error_code = "rule_evaluation_failed"
+                    built = OrderedDict(
+                        (
+                            sid,
+                            RuleDecision(
+                                "failed" if sid in scorer.supported_signals else "unsupported"
+                            ),
+                        )
+                        for sid in SIGNAL_IDS
+                    )
+                decisions: Optional["OrderedDict[str, RuleDecision]"] = None
+                if built and all(isinstance(value, RuleDecision) for value in built.values()):
+                    decisions = OrderedDict((sid, built[sid]) for sid in SIGNAL_IDS)
+                    states = OrderedDict(
+                        (sid, decision.state) for sid, decision in decisions.items()
+                    )
+                else:
+                    if scorer.emit_evidence:
+                        raise RuntimeError(
+                            f"{repo}: policy {scorer.policy_version} must return RuleDecision values"
+                        )
+                    states = OrderedDict((sid, str(built[sid])) for sid in SIGNAL_IDS)
+
+                evidence_ref = None
+                evidence_sha256 = None
+                if decisions is not None and any(
+                    decision.evidence for decision in decisions.values()
+                ):
+                    _, evidence_payload, evidence_sha256 = build_evidence_bundle(
+                        rid, decisions
+                    )
+                    evidence_streams[shard].write(evidence_payload + b"\n")
+                    per_shard_evidence_rows[shard] += 1
+                    evidence_ref = (
+                        f"{evidence_paths[shard].name}#sha256={evidence_sha256}"
+                    )
                 srow = score_row(states, record_id=rid, score_run_id=score_run_id,
-                                 shard_index=shard)
+                                 shard_index=shard, evidence_ref=evidence_ref,
+                                 evidence_sha256=evidence_sha256,
+                                 error_code=error_code)
                 streams[shard].write(_csv_line([srow[f] for f in CSV_FIELDS]))
                 per_shard_rows[shard] += 1
                 counts["terminal_rows"] += 1
@@ -364,6 +441,8 @@ def run_repo(*, repo: str, snapshot_path: str, table: str, scorer: RepoScorer,
     finally:
         con.close()
         for s in streams:
+            s.flush(); os.fsync(s.fileno()); s.close()
+        for s in evidence_streams:
             s.flush(); os.fsync(s.fileno()); s.close()
         dead_stream.flush(); os.fsync(dead_stream.fileno()); dead_stream.close()
 
@@ -382,16 +461,40 @@ def run_repo(*, repo: str, snapshot_path: str, table: str, scorer: RepoScorer,
             "sha256": _sha256_file(p), "byte_count": p.stat().st_size,
         })
 
+    evidence_meta = []
+    for i, p in enumerate(evidence_paths):
+        partial = p.with_name(p.name + ".partial")
+        os.replace(partial, p)
+        evidence_meta.append({
+            "shard_index": i,
+            "uri": p.name,
+            "row_count": per_shard_evidence_rows[i],
+            "sha256": _sha256_file(p),
+            "byte_count": p.stat().st_size,
+        })
+
+    snapshot_meta = {
+        "path": snapshot_path,
+        "table": table,
+        "kind": scorer.kind,
+        "supported_columns": scorer.columns,
+        "id_col": scorer.id_col,
+    }
+    if scorer.emit_evidence:
+        snapshot_meta["policy_version"] = scorer.policy_version
+
     manifest = {
-        "manifest_contract": {"name": "tier1-record-scores-manifest", "version": "1.0.0"},
+        "manifest_contract": {
+            "name": "tier1-record-scores-manifest",
+            "version": "2.0.0" if scorer.emit_evidence else "1.0.0",
+        },
         "repo": repo, "score_run_id": score_run_id,
-        "rubric_version": EXPECTED_RUBRIC_VERSION,
+        "rubric_version": scorer.rubric_version,
         "artifact_format": "record-scores-csv-v1",
         "partition_algorithm": SHARD_ALGORITHM, "shard_count": shard_count,
         "csv_header": list(CSV_FIELDS),
         "encoding": "UTF-8", "csv_dialect": "RFC4180 with LF record separators",
-        "snapshot": {"path": snapshot_path, "table": table, "kind": scorer.kind,
-                     "supported_columns": scorer.columns, "id_col": scorer.id_col},
+        "snapshot": snapshot_meta,
         "counts": counts,
         "reconciliation": {
             "coverage_equation": "input_records = scored + unsupported + not_evaluable + failed + dead_letter",
@@ -401,6 +504,24 @@ def run_repo(*, repo: str, snapshot_path: str, table: str, scorer: RepoScorer,
         "dead_letter": {"uri": dead.name, "row_count": counts["dead_letter_rows"],
                         "sha256": _sha256_file(dead), "byte_count": dead.stat().st_size},
     }
+    if scorer.emit_evidence:
+        manifest["evidence"] = {
+            "contract": {
+                "name": EVIDENCE_CONTRACT_NAME,
+                "version": EVIDENCE_CONTRACT_VERSION,
+                "schema_sha256": EVIDENCE_SCHEMA_FILE_SHA256,
+            },
+            "interpretability_map_version": MAP_VERSION,
+            "row_count": sum(per_shard_evidence_rows),
+            "sidecars": evidence_meta,
+        }
+        manifest["identity"] = {
+            "rubric_file_sha256": RUBRIC_FILE_SHA256,
+            "rubric_semantic_sha256": RUBRIC_SEMANTIC_SHA256,
+            "interpretability_map_file_sha256": MAP_FILE_SHA256,
+            "interpretability_map_semantic_sha256": MAP_SEMANTIC_SHA256,
+            "policy_sha256": scorer.policy_sha256,
+        }
     mpath = out_dir / f"{repo}.record-scores-manifest.json"
     mpath.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return manifest
@@ -415,7 +536,13 @@ def _table_columns(snapshot_path: str, table: str) -> frozenset:
 
 
 def scorer_for(repo: str, captured: list[str], id_col: str, *,
-               snapshot_path: str = "", table: str = "share_evidence") -> RepoScorer:
+               snapshot_path: str = "", table: str = "share_evidence",
+               rubric_version: str = EXPECTED_RUBRIC_VERSION,
+               policy_version: str = "1.0.0") -> RepoScorer:
+    if rubric_version == "2.0.0-beta.2" or policy_version == "2.0.0":
+        from .tier1_score_compat import compatibility_scorer, profile_for
+
+        return compatibility_scorer(profile_for(repo))
     if repo == "openaire":
         return OPENAIRE_SCORER
     if repo == "zenodo":
@@ -442,7 +569,11 @@ def main(argv: Optional[list[str]] = None) -> int:
     scorer = scorer_for(repo, receipt.get("captured_signals", []),
                         receipt.get("id_col", "record_id"),
                         snapshot_path=receipt["snapshot_path"],
-                        table=receipt.get("table", "share_evidence"))
+                        table=receipt.get("table", "share_evidence"),
+                        rubric_version=receipt.get(
+                            "rubric_version", EXPECTED_RUBRIC_VERSION
+                        ),
+                        policy_version=receipt.get("policy_version", "1.0.0"))
     manifest = run_repo(
         repo=repo, snapshot_path=receipt["snapshot_path"],
         table=receipt.get("table", "share_evidence"), scorer=scorer,

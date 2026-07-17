@@ -43,7 +43,7 @@ def test_cross_repo_fixture_emits_the_canonical_result_semantics():
     assert result["result_contract"]["version"] == RESULT_CONTRACT_VERSION
     assert result["producer"] == {
         "name": "share-implementation",
-        "version": "0.5.0",
+        "version": "0.6.0",
     }
     assert result["record"] == {
         "id": "10.1234/example.dataset",

@@ -1,0 +1,675 @@
+{
+  "policy_contract": {
+    "name": "sharescore-rich-reharvest-policies",
+    "version": "2.0.0",
+    "implementation_version": "0.6.0",
+    "score_release_version": "0.4.0",
+    "rubric_version": "2.0.0-beta.2",
+    "rubric_semantic_sha256": "18a7ad85ce8e31cee4d5a9d1b8149bb3a41eea6c82e60eb3cf9cc5a0cd156779",
+    "interpretability_map": {
+      "name": "share2-interpretability-map",
+      "version": "1.0.0",
+      "semantic_sha256": "e785a36d1bf74da4344850b307b0eb54728636010fe1ae862bab1b8f5109e142"
+    },
+    "result_contract": {
+      "name": "share-score-result",
+      "version": "1.0.0",
+      "sha256": "15511852313787f6015fecdcc2a009353d9ce4015cb794d3b631595367a78b3e"
+    },
+    "evidence_sidecar": {
+      "name": "share-score-evidence",
+      "version": "1.0.0",
+      "schema_sha256": "81f2a93d9326e7727f5e287d4097dfb8b6ccda1fc718a7e8bfe88e8b9b99325c"
+    },
+    "fixed_denominator": 25,
+    "points_per_present_signal": 4
+  },
+  "source_schema": {
+    "name": "sharescore-rich-reharvest-snapshot",
+    "version": "1.0.0",
+    "filename": "rich-reharvest-snapshot-1.0.0.json"
+  },
+  "eligibility": {
+    "kind": "production-record-id-universe",
+    "snapshot_ref": "sharescore-production-snapshot-20260714",
+    "identity_field": "production records.id",
+    "record_count": 76402788,
+    "repository_count": 11,
+    "loader_rekeys_records": false
+  },
+  "global_policy": {
+    "default_signal_state": "unsupported",
+    "matched_supported_missing_field_state": "source_missing",
+    "complete_source_no_approved_form_state": "absent",
+    "incomplete_source_no_observation_state": "source_missing",
+    "native_key_absent_from_rich_harvest_state": "unsupported",
+    "repository_without_approved_rich_policy_state": "unsupported",
+    "positive_evidence_requires_sidecar": true,
+    "terminal_states": [
+      "present",
+      "absent",
+      "source_missing",
+      "not_evaluable",
+      "unsupported",
+      "failed"
+    ],
+    "source_completeness_states": [
+      "complete",
+      "partial",
+      "unavailable",
+      "unsupported"
+    ],
+    "outcome_fields_never_scored": [
+      "views",
+      "downloads",
+      "citations",
+      "derivatives",
+      "mentions"
+    ],
+    "safety_rules": {
+      "S2": "A collection or study period may count; a bare publication, release, submission, or metadata date may not.",
+      "S3": "A role or contributor-type distinction is required; a bare creator or author list may not count.",
+      "H5": "Only a substantive non-boilerplate description of at least 100 meaningful characters may count.",
+      "A1": "The classifier must prove open or public data access; non-empty access metadata or a landing page alone may not count.",
+      "A2_A3": "License clarity and license permissiveness are independent decisions and may not alias each other's result.",
+      "A5": "At least one actual open data format or source-backed open-format declaration is required; generic format presence may not count.",
+      "R": "R signals require a record-level file, archive-member, wiki, or linked-code surface. Unharvested records are source_missing, never absent."
+    }
+  },
+  "detectors": {
+    "S1": "geographic-equivalence-v1",
+    "S2": "temporal-coverage-v1",
+    "S3": "contributor-role-v1",
+    "S4": "subject-classification-v1",
+    "S5": "ethical-transparency-v1",
+    "H1": "methods-documentation-v1",
+    "H2": "contributor-pid-v1",
+    "H3": "organization-pid-v1",
+    "H4": "bibliographic-references-v1",
+    "H5": "substantive-description-v1",
+    "A1": "open-access-state-v1",
+    "A2": "license-clarity-v1",
+    "A3": "license-permissiveness-v1",
+    "A4": "inactive-embargo-v1",
+    "A5": "open-data-format-v1",
+    "R1": "documentation-artifact-v1",
+    "R2": "analysis-code-v1",
+    "R3": "package-manifest-v1",
+    "R4": "transparent-packaging-v1",
+    "R5": "meaningful-filename-v1",
+    "E1": "related-publication-v1",
+    "E2": "related-data-v1",
+    "E3": "funding-information-v1",
+    "E4": "version-tracking-v1",
+    "E5": "community-standard-v1"
+  },
+  "repositories": [
+    {
+      "database_label": "openaire",
+      "adapter_repository_id": "openaire",
+      "eligible_record_count": 73442068,
+      "source_profile": "openaire-graph-projection-v1",
+      "source_uri": "https://graph.openaire.eu/",
+      "observed_at": "2026-07-10T00:00:00Z",
+      "id_col": "id",
+      "columns": [
+        "id",
+        "has_subjects",
+        "best_access_right_label",
+        "license",
+        "formats"
+      ],
+      "scorer_profile": "medium-broad-raw-fields-v1",
+      "decision_input": "raw_fields",
+      "evidence_harvested": true,
+      "binary_signals": [],
+      "binary_signal_form_map": {},
+      "r_source_complete": false,
+      "source_completeness": {
+        "metadata": {
+          "state": "complete",
+          "complete_signals": ["S4"]
+        },
+        "files": {
+          "state": "unsupported",
+          "complete_signals": []
+        }
+      },
+      "supported_signals": ["S4", "A1", "A2", "A3", "A5"],
+      "complete_signals": ["S4"],
+      "always_not_evaluable_signals": ["S1", "S3", "H5", "E4"],
+      "unsupported_signals": [
+        "S2", "S5", "H1", "H2", "H3", "H4", "A4",
+        "R1", "R2", "R3", "R4", "R5", "E1", "E2", "E3", "E5"
+      ],
+      "support_ceiling": 20,
+      "field_map": {
+        "S4": {"has_subjects": ["S4.subject"]},
+        "A1": {"best_access_right_label": ["A1.open-access-field"]},
+        "A2": {"license": ["A2.spdx", "A2.license-name", "A2.license-url", "A2.normalized-rights"]},
+        "A3": {"license": ["A3.cc0", "A3.cc-by", "A3.osi-license", "A3.public-domain", "A3.other-open-reuse-license"]},
+        "A5": {"formats": ["A5.open-data-file", "A5.declared-open-data-format"]}
+      },
+      "rule_map": {
+        "S4": "subject-classification-v1",
+        "A1": "open-access-state-v1",
+        "A2": "license-clarity-v1",
+        "A3": "license-permissiveness-v1",
+        "A5": "open-data-format-v1"
+      }
+    },
+    {
+      "database_label": "zenodo",
+      "adapter_repository_id": "zenodo",
+      "eligible_record_count": 1287450,
+      "source_profile": "zenodo-records-projection-v1",
+      "source_uri": "https://zenodo.org/api/records",
+      "observed_at": "2026-07-17T00:00:00Z",
+      "id_col": "doi",
+      "columns": [
+        "doi", "locations", "dates", "keywords", "method", "reference",
+        "description", "access_right", "license_id", "files",
+        "supplement_tie", "grants", "version"
+      ],
+      "scorer_profile": "medium-broad-raw-fields-v1",
+      "decision_input": "raw_fields",
+      "evidence_harvested": true,
+      "binary_signals": [],
+      "binary_signal_form_map": {},
+      "r_source_complete": false,
+      "source_completeness": {
+        "metadata": {
+          "state": "complete",
+          "complete_signals": [
+            "S1", "S2", "S4", "H1", "H4", "H5", "A1", "A2", "A3", "A4",
+            "E2", "E3", "E4"
+          ]
+        },
+        "files": {
+          "state": "partial",
+          "complete_signals": []
+        }
+      },
+      "supported_signals": [
+        "S1", "S2", "S4", "H1", "H4", "H5", "A1", "A2", "A3", "A4", "A5",
+        "R1", "R2", "R3", "R4", "R5", "E2", "E3", "E4"
+      ],
+      "complete_signals": [
+        "S1", "S2", "S4", "H1", "H4", "H5", "A1", "A2", "A3", "A4",
+        "E2", "E3", "E4"
+      ],
+      "always_not_evaluable_signals": ["S3", "E1"],
+      "unsupported_signals": ["S5", "H2", "H3", "E5"],
+      "support_ceiling": 76,
+      "field_map": {
+        "S1": {"locations": ["S1.coordinates", "S1.place", "S1.spatial-keyword", "S1.coverage-text"]},
+        "S2": {"dates": ["S2.temporal-range", "S2.collection-period", "S2.study-period", "S2.coverage-text"]},
+        "S4": {"keywords": ["S4.keyword-tag"]},
+        "H1": {"method": ["H1.methods-section", "H1.methodology-field"]},
+        "H4": {"reference": ["H4.reference-list", "H4.citation-relation"]},
+        "H5": {"description": ["H5.substantive-description"]},
+        "A1": {"access_right": ["A1.open-access-field"]},
+        "A2": {"license_id": ["A2.spdx", "A2.license-name", "A2.license-url", "A2.normalized-rights"]},
+        "A3": {"license_id": ["A3.cc0", "A3.cc-by", "A3.osi-license", "A3.public-domain", "A3.other-open-reuse-license"]},
+        "A4": {"access_right": ["A4.available-now"]},
+        "A5": {"files": ["A5.open-data-file"]},
+        "R1": {"files": ["R1.readme", "R1.documentation-file", "R1.docs-folder", "R1.data-dictionary", "R1.codebook", "R1.user-guide", "R1.protocol-file"]},
+        "R2": {"files": ["R2.code-file", "R2.code-folder"]},
+        "R3": {"files": ["R3.requirements-file", "R3.environment-file", "R3.container-file", "R3.package-manifest", "R3.python-project"]},
+        "R4": {"files": ["R4.individual-file-list", "R4.archive-member-listing"]},
+        "R5": {"files": ["R5.meaningful-filename"]},
+        "E2": {"supplement_tie": ["E2.data-relation"]},
+        "E3": {"grants": ["E3.funder-name", "E3.grant-award", "E3.funding-statement", "E3.funder-pid"]},
+        "E4": {"version": ["E4.version-field", "E4.versioned-doi", "E4.revision-history"]}
+      },
+      "rule_map": {
+        "S1": "geographic-equivalence-v1", "S2": "temporal-coverage-v1", "S4": "subject-classification-v1",
+        "H1": "methods-documentation-v1", "H4": "bibliographic-references-v1", "H5": "substantive-description-v1",
+        "A1": "open-access-state-v1", "A2": "license-clarity-v1", "A3": "license-permissiveness-v1",
+        "A4": "inactive-embargo-v1", "A5": "open-data-format-v1",
+        "R1": "documentation-artifact-v1", "R2": "analysis-code-v1", "R3": "package-manifest-v1",
+        "R4": "transparent-packaging-v1", "R5": "meaningful-filename-v1",
+        "E2": "related-data-v1", "E3": "funding-information-v1", "E4": "version-tracking-v1"
+      }
+    },
+    {
+      "database_label": "sra",
+      "adapter_repository_id": "sra",
+      "eligible_record_count": 644492,
+      "source_profile": "ncbi-bioproject-projection-v1",
+      "source_uri": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=bioproject",
+      "observed_at": "2026-07-15T00:00:00Z",
+      "id_col": "record_id",
+      "columns": ["record_id", "subjects", "methods", "description", "access_status", "related_publication", "related_data", "funding"],
+      "scorer_profile": "medium-broad-raw-fields-v1",
+      "decision_input": "raw_fields",
+      "evidence_harvested": true,
+      "binary_signals": [],
+      "binary_signal_form_map": {},
+      "r_source_complete": false,
+      "source_completeness": {
+        "metadata": {"state": "complete", "complete_signals": ["S4", "H1", "H5", "A1", "E1", "E2", "E3"]},
+        "files": {"state": "unsupported", "complete_signals": []}
+      },
+      "supported_signals": ["S4", "H1", "H5", "A1", "E1", "E2", "E3"],
+      "complete_signals": ["S4", "H1", "H5", "A1", "E1", "E2", "E3"],
+      "always_not_evaluable_signals": [],
+      "unsupported_signals": [
+        "S1", "S2", "S3", "S5", "H2", "H3", "H4", "A2", "A3", "A4", "A5",
+        "R1", "R2", "R3", "R4", "R5", "E4", "E5"
+      ],
+      "support_ceiling": 28,
+      "field_map": {
+        "S4": {"subjects": ["S4.subject", "S4.classification-code"]},
+        "H1": {"methods": ["H1.methods-section", "H1.methodology-field"]},
+        "H5": {"description": ["H5.substantive-description"]},
+        "A1": {"access_status": ["A1.open-access-field", "A1.data-endpoint"]},
+        "E1": {"related_publication": ["E1.article-doi", "E1.publication-relation"]},
+        "E2": {"related_data": ["E2.linked-dataset", "E2.data-relation"]},
+        "E3": {"funding": ["E3.funder-name", "E3.grant-award", "E3.funding-statement", "E3.funder-pid"]}
+      },
+      "rule_map": {
+        "S4": "subject-classification-v1", "H1": "methods-documentation-v1", "H5": "substantive-description-v1",
+        "A1": "open-access-state-v1", "E1": "related-publication-v1", "E2": "related-data-v1", "E3": "funding-information-v1"
+      }
+    },
+    {
+      "database_label": "ClinicalTrials.gov",
+      "adapter_repository_id": "clinicaltrials",
+      "eligible_record_count": 570636,
+      "source_profile": "clinicaltrials-v2-study-projection-v1",
+      "source_uri": "https://clinicaltrials.gov/api/v2/studies",
+      "observed_at": "2026-07-15T00:00:00Z",
+      "id_col": "record_id",
+      "columns": ["record_id", "geographic", "temporal", "subjects", "ethics", "methods", "references", "description", "access_status", "related_publication", "funding"],
+      "scorer_profile": "medium-broad-raw-fields-v1",
+      "decision_input": "raw_fields",
+      "evidence_harvested": true,
+      "binary_signals": [],
+      "binary_signal_form_map": {},
+      "r_source_complete": false,
+      "source_completeness": {
+        "metadata": {"state": "complete", "complete_signals": ["S1", "S2", "S4", "S5", "H1", "H4", "H5", "A1", "E1", "E3"]},
+        "files": {"state": "unsupported", "complete_signals": []}
+      },
+      "supported_signals": ["S1", "S2", "S4", "S5", "H1", "H4", "H5", "A1", "E1", "E3"],
+      "complete_signals": ["S1", "S2", "S4", "S5", "H1", "H4", "H5", "A1", "E1", "E3"],
+      "always_not_evaluable_signals": [],
+      "unsupported_signals": [
+        "S3", "H2", "H3", "A2", "A3", "A4", "A5",
+        "R1", "R2", "R3", "R4", "R5", "E2", "E4", "E5"
+      ],
+      "support_ceiling": 40,
+      "field_map": {
+        "S1": {"geographic": ["S1.coordinates", "S1.place", "S1.spatial-keyword", "S1.coverage-text"]},
+        "S2": {"temporal": ["S2.temporal-range", "S2.collection-period", "S2.study-period", "S2.coverage-text"]},
+        "S4": {"subjects": ["S4.subject", "S4.keyword-tag", "S4.classification-code"]},
+        "S5": {"ethics": ["S5.ethics-irb", "S5.consent", "S5.data-use-agreement", "S5.sensitive-data-note", "S5.no-approval-required"]},
+        "H1": {"methods": ["H1.methods-section", "H1.linked-protocol", "H1.methodology-field"]},
+        "H4": {"references": ["H4.reference-list", "H4.citation-relation", "H4.bibliography"]},
+        "H5": {"description": ["H5.substantive-description"]},
+        "A1": {"access_status": ["A1.open-flag", "A1.data-endpoint", "A1.open-access-field"]},
+        "E1": {"related_publication": ["E1.article-doi", "E1.publication-relation", "E1.journal-reference"]},
+        "E3": {"funding": ["E3.funder-name", "E3.grant-award", "E3.funding-statement", "E3.funder-pid"]}
+      },
+      "rule_map": {
+        "S1": "geographic-equivalence-v1", "S2": "temporal-coverage-v1", "S4": "subject-classification-v1",
+        "S5": "ethical-transparency-v1", "H1": "methods-documentation-v1", "H4": "bibliographic-references-v1",
+        "H5": "substantive-description-v1", "A1": "open-access-state-v1", "E1": "related-publication-v1", "E3": "funding-information-v1"
+      }
+    },
+    {
+      "database_label": "geo",
+      "adapter_repository_id": "geo",
+      "eligible_record_count": 273676,
+      "source_profile": "ncbi-geo-series-projection-v1",
+      "source_uri": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=gds",
+      "observed_at": "2026-07-15T00:00:00Z",
+      "id_col": "record_id",
+      "columns": ["record_id", "subjects", "references", "description", "formats", "files", "related_publication", "related_data"],
+      "scorer_profile": "medium-broad-raw-fields-v1",
+      "decision_input": "raw_fields",
+      "evidence_harvested": true,
+      "binary_signals": [],
+      "binary_signal_form_map": {},
+      "r_source_complete": true,
+      "source_completeness": {
+        "metadata": {"state": "complete", "complete_signals": ["S4", "H4", "H5", "A5", "E1", "E2"]},
+        "files": {"state": "complete", "complete_signals": ["R1", "R2", "R3", "R4", "R5"]}
+      },
+      "supported_signals": ["S4", "H4", "H5", "A5", "R1", "R2", "R3", "R4", "R5", "E1", "E2"],
+      "complete_signals": ["S4", "H4", "H5", "A5", "R1", "R2", "R3", "R4", "R5", "E1", "E2"],
+      "always_not_evaluable_signals": ["S2"],
+      "unsupported_signals": ["S1", "S3", "S5", "H1", "H2", "H3", "A1", "A2", "A3", "A4", "E3", "E4", "E5"],
+      "support_ceiling": 44,
+      "field_map": {
+        "S4": {"subjects": ["S4.subject", "S4.classification-code", "S4.discipline-topic"]},
+        "H4": {"references": ["H4.reference-list", "H4.citation-relation"]},
+        "H5": {"description": ["H5.substantive-description"]},
+        "A5": {
+          "formats": ["A5.open-data-file", "A5.declared-open-data-format"],
+          "files": ["A5.open-data-file"]
+        },
+        "R1": {"files": ["R1.readme", "R1.documentation-file", "R1.docs-folder", "R1.data-dictionary", "R1.codebook", "R1.user-guide", "R1.protocol-file"]},
+        "R2": {"files": ["R2.code-file", "R2.code-folder"]},
+        "R3": {"files": ["R3.requirements-file", "R3.environment-file", "R3.container-file", "R3.package-manifest", "R3.python-project"]},
+        "R4": {"files": ["R4.individual-file-list", "R4.archive-member-listing"]},
+        "R5": {"files": ["R5.meaningful-filename"]},
+        "E1": {"related_publication": ["E1.article-doi", "E1.publication-relation", "E1.journal-reference"]},
+        "E2": {"related_data": ["E2.linked-dataset", "E2.data-relation", "E2.derivation-relation"]}
+      },
+      "rule_map": {
+        "S4": "subject-classification-v1", "H4": "bibliographic-references-v1", "H5": "substantive-description-v1",
+        "A5": "open-data-format-v1", "R1": "documentation-artifact-v1", "R2": "analysis-code-v1",
+        "R3": "package-manifest-v1", "R4": "transparent-packaging-v1", "R5": "meaningful-filename-v1",
+        "E1": "related-publication-v1", "E2": "related-data-v1"
+      }
+    },
+    {
+      "database_label": "dryad",
+      "adapter_repository_id": "dryad",
+      "eligible_record_count": 108768,
+      "source_profile": "dryad-v2-dataset-projection-v1",
+      "source_uri": "https://datadryad.org/api/v2/datasets",
+      "observed_at": "2026-07-15T00:00:00Z",
+      "id_col": "record_id",
+      "columns": ["record_id", "geographic", "subjects", "contributor_orcid", "org_pid", "references", "description", "access_status", "license", "files", "related_publication", "related_data", "funding"],
+      "scorer_profile": "medium-broad-raw-fields-v1",
+      "decision_input": "raw_fields",
+      "evidence_harvested": true,
+      "binary_signals": [],
+      "binary_signal_form_map": {},
+      "r_source_complete": false,
+      "source_completeness": {
+        "metadata": {"state": "complete", "complete_signals": ["S1", "S4", "H2", "H3", "H4", "H5", "A1", "A2", "A3", "E1", "E2", "E3"]},
+        "files": {"state": "partial", "complete_signals": []}
+      },
+      "supported_signals": [
+        "S1", "S4", "H2", "H3", "H4", "H5", "A1", "A2", "A3", "A5",
+        "R1", "R2", "R3", "R4", "R5", "E1", "E2", "E3"
+      ],
+      "complete_signals": ["S1", "S4", "H2", "H3", "H4", "H5", "A1", "A2", "A3", "E1", "E2", "E3"],
+      "always_not_evaluable_signals": ["S3"],
+      "unsupported_signals": ["S2", "S5", "H1", "A4", "E4", "E5"],
+      "support_ceiling": 72,
+      "field_map": {
+        "S1": {"geographic": ["S1.coordinates", "S1.place", "S1.spatial-keyword", "S1.coverage-text"]},
+        "S4": {"subjects": ["S4.subject", "S4.keyword-tag", "S4.category"]},
+        "H2": {"contributor_orcid": ["H2.orcid"]},
+        "H3": {"org_pid": ["H3.ror", "H3.grid", "H3.ringgold", "H3.crossref-funder-id", "H3.resolved-affiliation-pid"]},
+        "H4": {"references": ["H4.reference-list", "H4.citation-relation"]},
+        "H5": {"description": ["H5.substantive-description"]},
+        "A1": {"access_status": ["A1.open-flag", "A1.data-endpoint", "A1.open-access-field"]},
+        "A2": {"license": ["A2.spdx", "A2.license-name", "A2.license-url", "A2.normalized-rights"]},
+        "A3": {"license": ["A3.cc0", "A3.cc-by", "A3.osi-license", "A3.public-domain", "A3.other-open-reuse-license"]},
+        "A5": {"files": ["A5.open-data-file"]},
+        "R1": {"files": ["R1.readme", "R1.documentation-file", "R1.docs-folder", "R1.data-dictionary", "R1.codebook", "R1.user-guide", "R1.protocol-file"]},
+        "R2": {"files": ["R2.code-file", "R2.code-folder"]},
+        "R3": {"files": ["R3.requirements-file", "R3.environment-file", "R3.container-file", "R3.package-manifest", "R3.python-project"]},
+        "R4": {"files": ["R4.individual-file-list", "R4.archive-member-listing"]},
+        "R5": {"files": ["R5.meaningful-filename"]},
+        "E1": {"related_publication": ["E1.article-doi", "E1.publication-relation", "E1.journal-reference"]},
+        "E2": {"related_data": ["E2.linked-dataset", "E2.data-relation", "E2.derivation-relation"]},
+        "E3": {"funding": ["E3.funder-name", "E3.grant-award", "E3.funding-statement", "E3.funder-pid"]}
+      },
+      "rule_map": {
+        "S1": "geographic-equivalence-v1", "S4": "subject-classification-v1", "H2": "contributor-pid-v1",
+        "H3": "organization-pid-v1", "H4": "bibliographic-references-v1", "H5": "substantive-description-v1",
+        "A1": "open-access-state-v1", "A2": "license-clarity-v1", "A3": "license-permissiveness-v1", "A5": "open-data-format-v1",
+        "R1": "documentation-artifact-v1", "R2": "analysis-code-v1", "R3": "package-manifest-v1",
+        "R4": "transparent-packaging-v1", "R5": "meaningful-filename-v1",
+        "E1": "related-publication-v1", "E2": "related-data-v1", "E3": "funding-information-v1"
+      }
+    },
+    {
+      "database_label": "edi",
+      "adapter_repository_id": "edi",
+      "eligible_record_count": 46710,
+      "source_profile": "edi-eml-binary-signal-projection-v1",
+      "source_uri": "https://pasta.lternet.edu/package/eml",
+      "observed_at": "2026-07-15T00:00:00Z",
+      "id_col": "packageid",
+      "columns": [
+        "packageid", "S1", "S2", "S3", "S4", "S5", "H1", "H2", "H3", "H4", "H5",
+        "A1", "A2", "A3", "A5", "files", "E2", "E3", "E4"
+      ],
+      "scorer_profile": "medium-broad-audited-binary-v1",
+      "decision_input": "audited_binary_decisions",
+      "evidence_harvested": true,
+      "binary_signals": ["S1", "S2", "S3", "S4", "S5", "H1", "H2", "H3", "H4", "H5", "A1", "A2", "A3", "A5", "E2", "E3", "E4"],
+      "binary_signal_form_map": {
+        "S1": "S1.coverage-text", "S2": "S2.temporal-range", "S3": "S3.role-label", "S4": "S4.subject", "S5": "S5.ethics-irb",
+        "H1": "H1.methodology-field", "H2": "H2.orcid", "H3": "H3.ror", "H4": "H4.reference-list", "H5": "H5.substantive-description",
+        "A1": "A1.open-access-field", "A2": "A2.license-name", "A3": "A3.other-open-reuse-license", "A5": "A5.open-data-file",
+        "E2": "E2.data-relation", "E3": "E3.funding-statement", "E4": "E4.version-field"
+      },
+      "r_source_complete": true,
+      "source_completeness": {
+        "metadata": {"state": "complete", "complete_signals": ["S1", "S2", "S3", "S4", "S5", "H1", "H2", "H3", "H4", "H5", "A1", "A2", "A3", "A5", "E2", "E3", "E4"]},
+        "files": {"state": "complete", "complete_signals": ["R1", "R2", "R3", "R4", "R5"]}
+      },
+      "supported_signals": [
+        "S1", "S2", "S3", "S4", "S5", "H1", "H2", "H3", "H4", "H5",
+        "A1", "A2", "A3", "A5", "R1", "R2", "R3", "R4", "R5", "E2", "E3", "E4"
+      ],
+      "complete_signals": [
+        "S1", "S2", "S3", "S4", "S5", "H1", "H2", "H3", "H4", "H5",
+        "A1", "A2", "A3", "A5", "R1", "R2", "R3", "R4", "R5", "E2", "E3", "E4"
+      ],
+      "always_not_evaluable_signals": [],
+      "unsupported_signals": ["A4", "E1", "E5"],
+      "support_ceiling": 88,
+      "field_map": {
+        "S1": {"S1": ["S1.coverage-text"]}, "S2": {"S2": ["S2.temporal-range"]}, "S3": {"S3": ["S3.role-label"]},
+        "S4": {"S4": ["S4.subject"]}, "S5": {"S5": ["S5.ethics-irb"]},
+        "H1": {"H1": ["H1.methodology-field"]}, "H2": {"H2": ["H2.orcid"]}, "H3": {"H3": ["H3.ror"]},
+        "H4": {"H4": ["H4.reference-list"]}, "H5": {"H5": ["H5.substantive-description"]},
+        "A1": {"A1": ["A1.open-access-field"]}, "A2": {"A2": ["A2.license-name"]},
+        "A3": {"A3": ["A3.other-open-reuse-license"]}, "A5": {"A5": ["A5.open-data-file"]},
+        "R1": {"files": ["R1.readme", "R1.documentation-file", "R1.docs-folder", "R1.data-dictionary", "R1.codebook", "R1.user-guide", "R1.protocol-file"]},
+        "R2": {"files": ["R2.code-file", "R2.code-folder"]},
+        "R3": {"files": ["R3.requirements-file", "R3.environment-file", "R3.container-file", "R3.package-manifest", "R3.python-project"]},
+        "R4": {"files": ["R4.individual-file-list", "R4.archive-member-listing"]}, "R5": {"files": ["R5.meaningful-filename"]},
+        "E2": {"E2": ["E2.data-relation"]}, "E3": {"E3": ["E3.funding-statement"]}, "E4": {"E4": ["E4.version-field"]}
+      },
+      "rule_map": {
+        "S1": "geographic-equivalence-v1", "S2": "temporal-coverage-v1", "S3": "contributor-role-v1", "S4": "subject-classification-v1", "S5": "ethical-transparency-v1",
+        "H1": "methods-documentation-v1", "H2": "contributor-pid-v1", "H3": "organization-pid-v1", "H4": "bibliographic-references-v1", "H5": "substantive-description-v1",
+        "A1": "open-access-state-v1", "A2": "license-clarity-v1", "A3": "license-permissiveness-v1", "A5": "open-data-format-v1",
+        "R1": "documentation-artifact-v1", "R2": "analysis-code-v1", "R3": "package-manifest-v1", "R4": "transparent-packaging-v1", "R5": "meaningful-filename-v1",
+        "E2": "related-data-v1", "E3": "funding-information-v1", "E4": "version-tracking-v1"
+      }
+    },
+    {
+      "database_label": "nasa",
+      "adapter_repository_id": "nasa",
+      "eligible_record_count": 27051,
+      "source_profile": "nasa-ckan-package-projection-v1",
+      "source_uri": "https://data.nasa.gov/api/3/action/package_search",
+      "observed_at": "2026-07-15T00:00:00Z",
+      "id_col": "record_id",
+      "columns": ["record_id", "geographic", "subjects", "description", "access_status", "license", "formats", "files"],
+      "scorer_profile": "medium-broad-raw-fields-v1",
+      "decision_input": "raw_fields",
+      "evidence_harvested": true,
+      "binary_signals": [],
+      "binary_signal_form_map": {},
+      "r_source_complete": true,
+      "source_completeness": {
+        "metadata": {"state": "complete", "complete_signals": ["S1", "S4", "H5", "A1", "A2", "A3", "A5"]},
+        "files": {"state": "complete", "complete_signals": ["R1", "R2", "R3", "R4", "R5"]}
+      },
+      "supported_signals": ["S1", "S4", "H5", "A1", "A2", "A3", "A5", "R1", "R2", "R3", "R4", "R5"],
+      "complete_signals": ["S1", "S4", "H5", "A1", "A2", "A3", "A5", "R1", "R2", "R3", "R4", "R5"],
+      "always_not_evaluable_signals": [],
+      "unsupported_signals": ["S2", "S3", "S5", "H1", "H2", "H3", "H4", "A4", "E1", "E2", "E3", "E4", "E5"],
+      "support_ceiling": 48,
+      "field_map": {
+        "S1": {"geographic": ["S1.coordinates", "S1.place", "S1.spatial-keyword", "S1.coverage-text"]},
+        "S4": {"subjects": ["S4.subject", "S4.keyword-tag", "S4.category", "S4.classification-code"]},
+        "H5": {"description": ["H5.substantive-description"]},
+        "A1": {"access_status": ["A1.open-flag", "A1.data-endpoint", "A1.open-access-field", "A1.repository-policy"]},
+        "A2": {"license": ["A2.spdx", "A2.license-name", "A2.license-url", "A2.normalized-rights"]},
+        "A3": {"license": ["A3.cc0", "A3.cc-by", "A3.osi-license", "A3.public-domain", "A3.other-open-reuse-license"]},
+        "A5": {"formats": ["A5.open-data-file", "A5.declared-open-data-format"], "files": ["A5.open-data-file"]},
+        "R1": {"files": ["R1.readme", "R1.documentation-file", "R1.docs-folder", "R1.data-dictionary", "R1.codebook", "R1.user-guide", "R1.protocol-file"]},
+        "R2": {"files": ["R2.code-file", "R2.code-folder"]},
+        "R3": {"files": ["R3.requirements-file", "R3.environment-file", "R3.container-file", "R3.package-manifest", "R3.python-project"]},
+        "R4": {"files": ["R4.individual-file-list", "R4.archive-member-listing"]}, "R5": {"files": ["R5.meaningful-filename"]}
+      },
+      "rule_map": {
+        "S1": "geographic-equivalence-v1", "S4": "subject-classification-v1", "H5": "substantive-description-v1",
+        "A1": "open-access-state-v1", "A2": "license-clarity-v1", "A3": "license-permissiveness-v1", "A5": "open-data-format-v1",
+        "R1": "documentation-artifact-v1", "R2": "analysis-code-v1", "R3": "package-manifest-v1", "R4": "transparent-packaging-v1", "R5": "meaningful-filename-v1"
+      }
+    },
+    {
+      "database_label": "OpenNeuro",
+      "adapter_repository_id": "openneuro",
+      "eligible_record_count": 1873,
+      "source_profile": "openneuro-crn-projection-v1",
+      "source_uri": "https://openneuro.org/crn/graphql",
+      "observed_at": "2026-07-15T00:00:00Z",
+      "id_col": "record_id",
+      "columns": ["record_id", "contributors", "subjects", "ethics", "methods", "description", "access_status", "license", "files", "related_publication", "funding", "community_standard"],
+      "scorer_profile": "medium-broad-raw-fields-v1",
+      "decision_input": "raw_fields",
+      "evidence_harvested": true,
+      "binary_signals": [],
+      "binary_signal_form_map": {},
+      "r_source_complete": false,
+      "source_completeness": {
+        "metadata": {"state": "complete", "complete_signals": ["S3", "S4", "S5", "H1", "H5", "A1", "A2", "A3", "E1", "E3", "E5"]},
+        "files": {"state": "partial", "complete_signals": []}
+      },
+      "supported_signals": [
+        "S3", "S4", "S5", "H1", "H5", "A1", "A2", "A3", "A5",
+        "R1", "R2", "R3", "R4", "R5", "E1", "E3", "E5"
+      ],
+      "complete_signals": ["S3", "S4", "S5", "H1", "H5", "A1", "A2", "A3", "E1", "E3", "E5"],
+      "always_not_evaluable_signals": [],
+      "unsupported_signals": ["S1", "S2", "H2", "H3", "H4", "A4", "E2", "E4"],
+      "support_ceiling": 68,
+      "field_map": {
+        "S3": {"contributors": ["S3.contributor-type", "S3.role-label", "S3.named-steward"]},
+        "S4": {"subjects": ["S4.subject", "S4.keyword-tag", "S4.category", "S4.discipline-topic"]},
+        "S5": {"ethics": ["S5.ethics-irb", "S5.consent", "S5.data-use-agreement", "S5.sensitive-data-note", "S5.no-approval-required"]},
+        "H1": {"methods": ["H1.methods-section", "H1.procedural-documentation", "H1.methodology-field"]},
+        "H5": {"description": ["H5.substantive-description"]},
+        "A1": {"access_status": ["A1.open-flag", "A1.data-endpoint", "A1.open-access-field", "A1.repository-policy"]},
+        "A2": {"license": ["A2.spdx", "A2.license-name", "A2.license-url", "A2.normalized-rights"]},
+        "A3": {"license": ["A3.cc0", "A3.cc-by", "A3.osi-license", "A3.public-domain", "A3.other-open-reuse-license"]},
+        "A5": {"files": ["A5.open-data-file"]},
+        "R1": {"files": ["R1.readme", "R1.documentation-file", "R1.docs-folder", "R1.data-dictionary", "R1.codebook", "R1.user-guide", "R1.protocol-file"]},
+        "R2": {"files": ["R2.code-file", "R2.code-folder"]},
+        "R3": {"files": ["R3.requirements-file", "R3.environment-file", "R3.container-file", "R3.package-manifest", "R3.python-project"]},
+        "R4": {"files": ["R4.individual-file-list", "R4.archive-member-listing"]}, "R5": {"files": ["R5.meaningful-filename"]},
+        "E1": {"related_publication": ["E1.article-doi", "E1.publication-relation", "E1.journal-reference"]},
+        "E3": {"funding": ["E3.funder-name", "E3.grant-award", "E3.funding-statement", "E3.funder-pid"]},
+        "E5": {"community_standard": ["E5.domain-standard", "E5.repository-standard", "E5.metadata-profile"]}
+      },
+      "rule_map": {
+        "S3": "contributor-role-v1", "S4": "subject-classification-v1", "S5": "ethical-transparency-v1",
+        "H1": "methods-documentation-v1", "H5": "substantive-description-v1",
+        "A1": "open-access-state-v1", "A2": "license-clarity-v1", "A3": "license-permissiveness-v1", "A5": "open-data-format-v1",
+        "R1": "documentation-artifact-v1", "R2": "analysis-code-v1", "R3": "package-manifest-v1", "R4": "transparent-packaging-v1", "R5": "meaningful-filename-v1",
+        "E1": "related-publication-v1", "E3": "funding-information-v1", "E5": "community-standard-v1"
+      }
+    },
+    {
+      "database_label": "Figshare",
+      "adapter_repository_id": "figshare",
+      "eligible_record_count": 63,
+      "source_profile": "repository-unsupported-v2",
+      "source_uri": "https://api.figshare.com/v2/articles",
+      "observed_at": "2026-07-15T00:00:00Z",
+      "id_col": "doi",
+      "columns": ["doi"],
+      "scorer_profile": "repository-unsupported-v2",
+      "decision_input": "none",
+      "evidence_harvested": false,
+      "binary_signals": [],
+      "binary_signal_form_map": {},
+      "r_source_complete": false,
+      "source_completeness": {
+        "metadata": {"state": "unavailable", "complete_signals": []},
+        "files": {"state": "unsupported", "complete_signals": []}
+      },
+      "supported_signals": [],
+      "complete_signals": [],
+      "always_not_evaluable_signals": [],
+      "unsupported_signals": [
+        "S1", "S2", "S3", "S4", "S5", "H1", "H2", "H3", "H4", "H5",
+        "A1", "A2", "A3", "A4", "A5", "R1", "R2", "R3", "R4", "R5",
+        "E1", "E2", "E3", "E4", "E5"
+      ],
+      "support_ceiling": 0,
+      "field_map": {},
+      "rule_map": {}
+    },
+    {
+      "database_label": "OSF",
+      "adapter_repository_id": "osf",
+      "eligible_record_count": 1,
+      "source_profile": "osf-api-v2-concept-evidence-v1",
+      "source_uri": "https://api.osf.io/v2/",
+      "observed_at": "2026-07-17T20:37:16Z",
+      "id_col": "native_id",
+      "columns": [
+        "native_id", "S1", "S3", "S4", "H1", "H2", "H3", "H5", "A1", "A2", "A3", "A4", "A5",
+        "R1", "R2", "R3", "R4", "R5", "E1", "E2", "E4"
+      ],
+      "scorer_profile": "medium-broad-audited-binary-v1",
+      "decision_input": "audited_binary_decisions",
+      "evidence_harvested": true,
+      "source_evidence_manifest": "registry/osf.pledge.json",
+      "binary_signals": [
+        "S1", "S3", "S4", "H1", "H2", "H3", "H5", "A1", "A2", "A3", "A4", "A5",
+        "R1", "R2", "R3", "R4", "R5", "E1", "E2", "E4"
+      ],
+      "binary_signal_form_map": {
+        "S1": "S1.place", "S3": "S3.contributor-type", "S4": "S4.subject",
+        "H1": "H1.procedural-documentation", "H2": "H2.orcid", "H3": "H3.ror", "H5": "H5.substantive-description",
+        "A1": "A1.open-flag", "A2": "A2.license-name", "A3": "A3.cc-by", "A4": "A4.available-now", "A5": "A5.open-data-file",
+        "R1": "R1.project-wiki", "R2": "R2.linked-code-repository", "R3": "R3.package-manifest",
+        "R4": "R4.individual-file-list", "R5": "R5.meaningful-filename",
+        "E1": "E1.article-doi", "E2": "E2.linked-dataset", "E4": "E4.version-field"
+      },
+      "r_source_complete": true,
+      "source_completeness": {
+        "metadata": {"state": "complete", "complete_signals": ["S1", "S3", "S4", "H1", "H2", "H3", "H5", "A1", "A2", "A3", "A4", "E1", "E2", "E4"]},
+        "files": {"state": "complete", "complete_signals": ["A5", "R1", "R2", "R3", "R4", "R5"]}
+      },
+      "supported_signals": [
+        "S1", "S3", "S4", "H1", "H2", "H3", "H5", "A1", "A2", "A3", "A4", "A5",
+        "R1", "R2", "R3", "R4", "R5", "E1", "E2", "E4"
+      ],
+      "complete_signals": [
+        "S1", "S3", "S4", "H1", "H2", "H3", "H5", "A1", "A2", "A3", "A4", "A5",
+        "R1", "R2", "R3", "R4", "R5", "E1", "E2", "E4"
+      ],
+      "always_not_evaluable_signals": [],
+      "unsupported_signals": ["S2", "S5", "H4", "E3", "E5"],
+      "support_ceiling": 80,
+      "field_map": {
+        "S1": {"S1": ["S1.place"]}, "S3": {"S3": ["S3.contributor-type"]}, "S4": {"S4": ["S4.subject"]},
+        "H1": {"H1": ["H1.procedural-documentation"]}, "H2": {"H2": ["H2.orcid"]}, "H3": {"H3": ["H3.ror"]}, "H5": {"H5": ["H5.substantive-description"]},
+        "A1": {"A1": ["A1.open-flag"]}, "A2": {"A2": ["A2.license-name"]}, "A3": {"A3": ["A3.cc-by"]},
+        "A4": {"A4": ["A4.available-now"]}, "A5": {"A5": ["A5.open-data-file"]},
+        "R1": {"R1": ["R1.project-wiki"]}, "R2": {"R2": ["R2.linked-code-repository"]}, "R3": {"R3": ["R3.package-manifest"]},
+        "R4": {"R4": ["R4.individual-file-list"]}, "R5": {"R5": ["R5.meaningful-filename"]},
+        "E1": {"E1": ["E1.article-doi"]}, "E2": {"E2": ["E2.linked-dataset"]}, "E4": {"E4": ["E4.version-field"]}
+      },
+      "rule_map": {
+        "S1": "geographic-equivalence-v1", "S3": "contributor-role-v1", "S4": "subject-classification-v1",
+        "H1": "methods-documentation-v1", "H2": "contributor-pid-v1", "H3": "organization-pid-v1", "H5": "substantive-description-v1",
+        "A1": "open-access-state-v1", "A2": "license-clarity-v1", "A3": "license-permissiveness-v1", "A4": "inactive-embargo-v1", "A5": "open-data-format-v1",
+        "R1": "documentation-artifact-v1", "R2": "analysis-code-v1", "R3": "package-manifest-v1", "R4": "transparent-packaging-v1", "R5": "meaningful-filename-v1",
+        "E1": "related-publication-v1", "E2": "related-data-v1", "E4": "version-tracking-v1"
+      }
+    }
+  ],
+  "fingerprints": {
+    "semantic_policy_sha256": "d561b7e0eaa1f31d1ea624334731f6dedb16b5bd0a0a6cb75d2d32388079824f"
+  }
+}

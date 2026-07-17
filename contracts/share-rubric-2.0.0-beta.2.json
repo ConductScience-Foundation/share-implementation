@@ -1,0 +1,228 @@
+{
+  "manifest_version": "1.0.0",
+  "contract": {
+    "name": "SHARE",
+    "version": "2.0.0-beta.2",
+    "status": "validated_candidate",
+    "adopted": false,
+    "live": false,
+    "score_range": [0, 100],
+    "denominator": 25,
+    "points_per_signal": 4,
+    "unsupported_signal_scores": 0,
+    "non_evaluable_signal_scores": 0,
+    "interpretability": {
+      "map": "share2-interpretability-map",
+      "version": "1.0.0",
+      "profile": "medium-broad",
+      "mechanism": "repository-native anyOf equivalence with evidence receipts"
+    },
+    "buckets": [
+      {
+        "id": "S",
+        "name": "Stewardship",
+        "signals": [
+          {
+            "id": "S1",
+            "name": "Geographic Context",
+            "decision": "Geographic context is documented through geospatial coordinates, a named place, spatial terms, or geographic coverage.",
+            "interpretability_rule": "S1.medium-broad.v1"
+          },
+          {
+            "id": "S2",
+            "name": "Temporal Context",
+            "decision": "A collection period, study period, temporal range, or other temporal coverage beyond a bare publication date is documented.",
+            "interpretability_rule": "S2.medium-broad.v1"
+          },
+          {
+            "id": "S3",
+            "name": "Contributor Roles",
+            "decision": "A contributor role, contributor-type distinction, or named data steward is documented beyond a bare creator list.",
+            "interpretability_rule": "S3.medium-broad.v1"
+          },
+          {
+            "id": "S4",
+            "name": "Subject Classification",
+            "decision": "Subjects, keywords, tags, categories, recognized classification codes, or a discipline or topic are present.",
+            "interpretability_rule": "S4.medium-broad.v1"
+          },
+          {
+            "id": "S5",
+            "name": "Ethical Transparency",
+            "decision": "An ethics, consent, data-use, sensitive-data, or explicit no-approval-required statement is documented.",
+            "interpretability_rule": "S5.medium-broad.v1"
+          }
+        ]
+      },
+      {
+        "id": "H",
+        "name": "Harmonization",
+        "signals": [
+          {
+            "id": "H1",
+            "name": "Methods Documentation",
+            "decision": "Methods or procedures are documented in a methods section, protocol, procedural README or wiki, methodology field, data dictionary, or codebook.",
+            "interpretability_rule": "H1.medium-broad.v1"
+          },
+          {
+            "id": "H2",
+            "name": "Contributor PID",
+            "decision": "At least one contributor has an ORCID, ISNI, or other recognized persistent person identifier.",
+            "interpretability_rule": "H2.medium-broad.v1"
+          },
+          {
+            "id": "H3",
+            "name": "Organization PID",
+            "decision": "At least one affiliation has a publicly resolvable organization identifier, directly or after deterministic entity resolution.",
+            "interpretability_rule": "H3.medium-broad.v1"
+          },
+          {
+            "id": "H4",
+            "name": "Bibliographic References",
+            "decision": "A references list, structured citation relationship, or bibliography is present.",
+            "interpretability_rule": "H4.medium-broad.v1"
+          },
+          {
+            "id": "H5",
+            "name": "Description Quality",
+            "decision": "A substantive, non-boilerplate abstract or description contains at least 100 meaningful characters after markup normalization.",
+            "interpretability_rule": "H5.medium-broad.v1"
+          }
+        ]
+      },
+      {
+        "id": "A",
+        "name": "Access",
+        "signals": [
+          {
+            "id": "A1",
+            "name": "Open Access Status",
+            "decision": "A public or open flag, accessible data endpoint, explicit open-access field, or authoritative unrestricted-access repository policy proves open access.",
+            "interpretability_rule": "A1.medium-broad.v1"
+          },
+          {
+            "id": "A2",
+            "name": "License Clarity",
+            "decision": "An SPDX identifier, recognized license name or URL, or unambiguous rights statement deterministically identifies a data license.",
+            "interpretability_rule": "A2.medium-broad.v1"
+          },
+          {
+            "id": "A3",
+            "name": "License Permissiveness",
+            "decision": "The identified license is a recognized open-reuse license and is not restrictive, custom, missing, noncommercial, or no-derivatives.",
+            "interpretability_rule": "A3.medium-broad.v1"
+          },
+          {
+            "id": "A4",
+            "name": "No Embargo",
+            "decision": "The data are marked not embargoed or available now, or the embargo date is absent or in the past.",
+            "interpretability_rule": "A4.medium-broad.v1"
+          },
+          {
+            "id": "A5",
+            "name": "Format Openness",
+            "decision": "At least one actual data file uses an open or non-proprietary format, or a source-backed declaration identifies such a data format.",
+            "interpretability_rule": "A5.medium-broad.v1"
+          }
+        ]
+      },
+      {
+        "id": "R",
+        "name": "Reusability",
+        "signals": [
+          {
+            "id": "R1",
+            "name": "Documentation Artifact",
+            "decision": "A README, documentation file, docs folder, data dictionary, codebook, user guide, protocol file, or project wiki is present.",
+            "interpretability_rule": "R1.medium-broad.v1"
+          },
+          {
+            "id": "R2",
+            "name": "Analysis Code Shipped",
+            "decision": "A recognized source-code or notebook file, scripts or code folder, or linked code repository is present.",
+            "interpretability_rule": "R2.medium-broad.v1"
+          },
+          {
+            "id": "R3",
+            "name": "Package Manifest",
+            "decision": "A recognized dependency, environment, container, package, lock, build, or declared package manifest is present.",
+            "interpretability_rule": "R3.medium-broad.v1"
+          },
+          {
+            "id": "R4",
+            "name": "Transparent Packaging",
+            "decision": "Files are individually listed or archive members are browsable or extractable with visible contents rather than an opaque undocumented blob.",
+            "interpretability_rule": "R4.medium-broad.v1"
+          },
+          {
+            "id": "R5",
+            "name": "Meaningful Filenames",
+            "decision": "At least one human-readable descriptive filename has a basename of four or more characters and is not generic, hashed, UUID-like, or accession-only.",
+            "interpretability_rule": "R5.medium-broad.v1"
+          }
+        ]
+      },
+      {
+        "id": "E",
+        "name": "Engagement",
+        "signals": [
+          {
+            "id": "E1",
+            "name": "Related Publication",
+            "decision": "A linked article DOI, publication relationship, or journal reference is present.",
+            "interpretability_rule": "E1.medium-broad.v1"
+          },
+          {
+            "id": "E2",
+            "name": "Related Data",
+            "decision": "A linked dataset, data relationship, or derivation or part-of relationship to another dataset is present.",
+            "interpretability_rule": "E2.medium-broad.v1"
+          },
+          {
+            "id": "E3",
+            "name": "Funding Information",
+            "decision": "A funder name, grant or award number, funding statement, or persistent funder identifier is present.",
+            "interpretability_rule": "E3.medium-broad.v1"
+          },
+          {
+            "id": "E4",
+            "name": "Version Tracking",
+            "decision": "A version field, versioned DOI series, revision history, or changelog is present.",
+            "interpretability_rule": "E4.medium-broad.v1"
+          },
+          {
+            "id": "E5",
+            "name": "Community Standard Compliance",
+            "decision": "A domain standard, repository-enforced standard, or source-backed standardized metadata profile is documented.",
+            "interpretability_rule": "E5.medium-broad.v1"
+          }
+        ]
+      }
+    ],
+    "reported_unscored": [
+      "views",
+      "downloads",
+      "citations",
+      "derivatives",
+      "mentions"
+    ]
+  },
+  "fingerprints": {
+    "evaluation_signal_id_sha256": "2d71498895ccafbca8bcb80122f165222f9b7baa4809a41cf0903d099a29e012",
+    "semantic_contract_sha256": "18a7ad85ce8e31cee4d5a9d1b8149bb3a41eea6c82e60eb3cf9cc5a0cd156779"
+  },
+  "versions": {
+    "rubric": "2.0.0-beta.2",
+    "interpretability_map": "1.0.0",
+    "implementation": "0.6.0",
+    "rich_policy_contract": "2.0.0",
+    "score_release": "0.4.0"
+  },
+  "source": {
+    "repository": "https://github.com/ConductScience-Foundation/share-implementation",
+    "branch": "https://github.com/ConductScience-Foundation/share-implementation/tree/feat/share2-tier1-mapping",
+    "decision_record": "docs/plans/tier1/share2-interpretability-map.md",
+    "interpretability_map": "contracts/share2-interpretability-map-1.0.0.json",
+    "frozen_parent_rubric": "contracts/share-rubric-2.0.0-beta.1.json"
+  }
+}
