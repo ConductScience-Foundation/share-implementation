@@ -2,6 +2,13 @@
 
 All notable changes to `share-implementation` are documented here.
 
+## [0.6.2] - 2026-07-18
+
+### Added
+
+- Added a beta2 artifact re-key tool that assigns fresh UUID score-run IDs and
+  recomputes row digests without changing validated scores or evidence.
+
 ## [0.6.1] - 2026-07-18
 
 ### Fixed
