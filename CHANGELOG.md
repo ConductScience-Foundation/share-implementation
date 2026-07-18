@@ -2,6 +2,13 @@
 
 All notable changes to `share-implementation` are documented here.
 
+## [0.6.1] - 2026-07-18
+
+### Fixed
+
+- Preserve intentionally unavailable audited binary evidence as beta2
+  `not_evaluable` rather than converting it to an evaluable negative.
+
 ## [0.6.0] - 2026-07-17
 
 ### Added

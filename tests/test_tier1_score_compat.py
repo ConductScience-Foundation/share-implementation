@@ -20,6 +20,7 @@ from scoring.tier1_score_compat import (
     CompatibilityProfile,
     compatibility_decisions,
     compatibility_scorer,
+    profile_for,
 )
 from scoring.tier1_score import run_repo, scorer_for
 
@@ -172,6 +173,14 @@ def test_beta2_registry_receipts_select_the_medium_broad_repository_profile():
     assert scorer.id_col == "doi"
     assert scorer.emit_evidence is True
     assert "files" in scorer.columns
+
+
+def test_audited_binary_null_is_not_evaluable_for_figshare_collections():
+    profile = profile_for("figshare")
+
+    decisions = compatibility_decisions({"native_id": "collection", "A2": None}, profile)
+
+    assert decisions["A2"].state == "not_evaluable"
 
 
 def test_legacy_registry_receipts_keep_the_historical_scorer_path():

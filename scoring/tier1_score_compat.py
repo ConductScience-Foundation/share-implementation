@@ -655,6 +655,11 @@ def compatibility_decisions(
             decisions[signal_id] = RuleDecision("source_missing")
             continue
         if signal_id in profile.binary_signals:
+            # Audited binary snapshots use NULL to distinguish a collection or
+            # wrapper that cannot be evaluated from an evaluable negative.
+            if all(value is None for _, value in values):
+                decisions[signal_id] = RuleDecision("not_evaluable")
+                continue
             positive = []
             for field_name, value in values:
                 form_id = profile.form_map.get(signal_id, {}).get(field_name)
