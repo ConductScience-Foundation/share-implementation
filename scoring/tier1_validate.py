@@ -275,6 +275,10 @@ def validate_repo(out_dir: Path, *, canonical_sample: int = 100_000) -> dict[str
             raise ValidationError(f"{repo}: evidence sidecar partition is incomplete")
 
     for meta in man["shards"]:
+        # A record ID has exactly one deterministic shard. Clearing here keeps
+        # duplicate detection bounded by the largest shard instead of retaining
+        # all 76M production IDs; _check_row separately proves shard placement.
+        seen_ids.clear()
         shard_path = out_dir / meta["uri"]
         if not shard_path.exists():
             raise ValidationError(f"{repo}: shard {meta['uri']} missing on disk")
