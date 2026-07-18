@@ -452,12 +452,13 @@ def run_repo(*, repo: str, snapshot_path: str, table: str, scorer: RepoScorer,
             x.record_id AS __production_record_id,
             COALESCE(NULLIF(x."{source_key}", ''), x.record_id) AS __source_record_key,
             {projection}
-          FROM xwalk_db.crosswalk AS x
+          FROM (
+            SELECT * FROM xwalk_db.crosswalk WHERE repository = ?
+          ) AS x
           LEFT JOIN "{table}" AS s
             ON lower(regexp_replace(CAST(s."{source_join}" AS VARCHAR), '^doi:', '')) =
                lower(regexp_replace(CAST(x."{xwalk_join}" AS VARCHAR), '^doi:', ''))
           {sidecar_join}
-          WHERE x.repository = ?
         '''
         select_cols = ["__production_record_id", "__source_record_key", *source_cols]
         cur = con.execute(query, [identity_join["repository_label"]])
