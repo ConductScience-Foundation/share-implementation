@@ -38,7 +38,9 @@ from .result_contract import (
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MANIFEST_PATH = PROJECT_ROOT / "contracts" / "share-rubric-2.0.0-beta.1.json"
 DEFAULT_RESULT_CONTRACT_PATH = PROJECT_ROOT / "contracts" / RESULT_CONTRACT_FILENAME
-IMPLEMENTATION_VERSION = (PROJECT_ROOT / "VERSION").read_text(encoding="utf-8").strip()
+# Historical scorers keep the producer identity that created their frozen releases.
+# New adapters carry their own version instead of changing these score digests.
+IMPLEMENTATION_VERSION = "0.6.0"
 
 EXPECTED_MANIFEST_VERSION = "1.0.0"
 EXPECTED_RUBRIC_VERSION = "2.0.0-beta.1"
