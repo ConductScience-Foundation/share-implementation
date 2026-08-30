@@ -2,13 +2,13 @@
 
 Reference scoring code and reproducibility artifacts for the SHARE framework.
 
-- Component version: `0.6.0`
+- Component version: `0.7.0`
 - Result contract: `1.0.0`
 - Release rubric: `2.0.0-beta.2`
 - Target score release: `0.4.0`
 - Historical candidate rubric: `2.0.0-beta.1`
 
-This repository keeps five paths deliberately separate:
+This repository keeps six paths deliberately separate:
 
 1. `scoring/share2_candidate.py` is the opt-in aggregator for the exact SHARE `2.0.0-beta.1` contract. It scores caller-supplied terminal signal decisions and does not claim to derive them from repository records.
 2. `scoring/normalized_production_snapshot.py` is the conservative adapter for
@@ -20,6 +20,23 @@ This repository keeps five paths deliberately separate:
 4. `scoring/tier1_score_compat.py` applies the broader beta.2 interpretability
    map, including repository-native R evidence, for score release `0.4.0`.
 5. `scoring/rescore_unified.py` is the historical inline-mapping prototype. Its filenames and numerical artifacts are preserved for reproducibility, but it is not the SHARE 2.0 candidate scorer.
+6. `scoring/ccdi_catalog.py` scores a frozen 450-record CCDI Data Catalog snapshot as a named collection without changing the published 11-repository global release.
+
+## CCDI Data Catalog collection
+
+Component `0.7.0` adds the first named-collection adapter. It reads a frozen response from the public CCDI Data Catalog, validates the complete 450-record population, and emits one check-level receipt per record under SHARE `2.0.0-beta.2`.
+
+The v1 profile supports five checks that the catalog can prove from its public fields: subjects (`S4`), assay methods (`H1`), substantive description (`H5`), related publication (`E1`), and funding (`E3`). Its fixed-denominator ceiling is 20 out of 100. All other signals remain explicit `unsupported` states. The adapter does not infer access, consent, license, or file evidence from a dbGaP accession or repository link.
+
+```bash
+python -m scoring.ccdi_catalog catalog-search.json \
+  --resources data-resources.json \
+  --output-dir ccdi-catalog-0.1.0 \
+  --release-version 0.1.0 \
+  --retrieved-at 2026-08-30T16:51:58Z
+```
+
+The output directory contains `records.jsonl`, `collection.json`, and `release-receipt.json`. The scorer rejects a partial population, duplicate or blank dataset identifiers, malformed response envelopes, and invalid data-resource inventories.
 
 ## Repository ecosystem
 

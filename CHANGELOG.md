@@ -2,6 +2,28 @@
 
 All notable changes to `share-implementation` are documented here.
 
+## [0.7.0] - 2026-08-30
+
+### Added
+
+- Added the `ccdi-data-catalog-public-metadata-v1` adapter for a complete,
+  frozen 450-record CCDI Data Catalog snapshot.
+- Added deterministic collection records, evidence receipts, score summaries,
+  source checksums, and release receipts under SHARE `2.0.0-beta.2`.
+- Added one focused test for score math, evidence states, complete-population
+  enforcement, and the first recommendation rule.
+
+### Scoring boundary
+
+- The collection supports `S4`, `H1`, `H5`, `E1`, and `E3`, for a fixed
+  denominator ceiling of 20 out of 100.
+- Access, consent, license, file, code, and version evidence remains
+  unsupported unless a later authoritative source supplies it.
+- This release does not change the existing 76,402,788-record global score
+  release or its 11 repository policies.
+- The historical candidate and normalized-production scorers retain their
+  frozen `0.6.0` producer identity when the package version advances.
+
 ## [0.6.0] - 2026-07-17
 
 ### Added
