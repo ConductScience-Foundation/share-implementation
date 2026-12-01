@@ -8,7 +8,7 @@
 canonical `share_evidence` DuckDB schema, so Agent 2's adapters consume them
 uniformly. Raw evidence only — no scoring.
 
-## Targets → write to `C:\Users\Shuha\projects\misc\share2-tier1\snapshots\`
+## Targets → write to `$SHARE_TIER1_ROOT\snapshots\`
 
 | File | repo_label | Prod target | API (no auth unless noted) |
 | --- | --- | ---: | --- |

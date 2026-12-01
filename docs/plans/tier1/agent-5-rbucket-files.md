@@ -13,7 +13,7 @@ is stuck unsupported. You are the single most leverage-positive parallel stream.
 sidecar DuckDB. Agent 2 left-joins your sidecar to that repo's `share_evidence`
 and runs the frozen R detectors (Rc1/Rc3/Rc4/Rc7/Rc8).
 
-## Targets → `C:\Users\Shuha\projects\misc\share2-tier1\files\`
+## Targets → `$SHARE_TIER1_ROOT\files\`
 
 | File | repo_label | API for file lists | Priority |
 | --- | --- | --- | --- |

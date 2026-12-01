@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 300" width="1160" height="300" role="img" aria-label="SHARE Implementation Streaming Scoring and Reconciliation Pipeline">
+  <defs>
+    <marker id="si-arr-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1E42A8"/>
+    </marker>
+  </defs>
+  <rect width="1160" height="300" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="32" y="38" font-family="Inter, -apple-system, sans-serif" font-size="16" font-weight="800" fill="#0F172A">Deterministic Hash-Sharded Scoring &amp; Coverage Reconciliation Pipeline</text>
+  <text x="32" y="58" font-family="ui-monospace, monospace" font-size="11.5" fill="#475569">Every shard publishes only when expected = scored + unsupported + not_evaluable + failed reconciles exactly.</text>
+
+  <g transform="translate(32, 86)">
+    <rect x="0" y="0" width="214" height="122" rx="10" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="16" y="26" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#1E42A8">1. PINNED CONTRACTS</text>
+    <text x="16" y="50" font-family="Inter, sans-serif" font-size="13.5" font-weight="800" fill="#0F172A">Rubric + Policies</text>
+    <text x="16" y="72" font-family="ui-monospace, monospace" font-size="11" fill="#334155">contracts/*.json</text>
+    <text x="16" y="92" font-family="Inter, sans-serif" font-size="11.5" fill="#475569">SHA-256 verified at</text>
+    <text x="16" y="108" font-family="Inter, sans-serif" font-size="11.5" fill="#475569">load (fails closed)</text>
+
+    <line x1="214" y1="61" x2="246" y2="61" stroke="#1E42A8" stroke-width="2" marker-end="url(#si-arr-l)"/>
+
+    <rect x="248" y="0" width="224" height="122" rx="10" fill="#FFFFFF" stroke="#1E42A8"/>
+    <text x="264" y="26" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#1E42A8">2. SHARD PARTITIONER</text>
+    <text x="264" y="50" font-family="Inter, sans-serif" font-size="13.5" font-weight="800" fill="#0F172A">sha256-record-id-mod-v1</text>
+    <text x="264" y="72" font-family="ui-monospace, monospace" font-size="11" fill="#334155">shard_production_snapshot</text>
+    <text x="264" y="92" font-family="Inter, sans-serif" font-size="11.5" fill="#475569">Strict sorted uniqueness</text>
+    <text x="264" y="108" font-family="Inter, sans-serif" font-size="11.5" fill="#475569">and bounded shard size</text>
+
+    <line x1="472" y1="61" x2="504" y2="61" stroke="#1E42A8" stroke-width="2" marker-end="url(#si-arr-l)"/>
+
+    <rect x="506" y="0" width="244" height="122" rx="10" fill="#FFFFFF" stroke="#059669"/>
+    <text x="522" y="26" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#047857">3. STREAMING SCORER</text>
+    <text x="522" y="50" font-family="Inter, sans-serif" font-size="13.5" font-weight="800" fill="#0F172A">Resumable Byte Offsets</text>
+    <text x="522" y="72" font-family="ui-monospace, monospace" font-size="11" fill="#334155">tier1_score / snapshot</text>
+    <text x="522" y="92" font-family="Inter, sans-serif" font-size="11.5" fill="#475569">25-bit terminal masks +</text>
+    <text x="522" y="108" font-family="Inter, sans-serif" font-size="11.5" fill="#475569">dead-letter error stream</text>
+
+    <line x1="750" y1="61" x2="782" y2="61" stroke="#1E42A8" stroke-width="2" marker-end="url(#si-arr-l)"/>
+
+    <rect x="784" y="0" width="312" height="122" rx="10" fill="#1E42A8" stroke="#1E42A8"/>
+    <text x="800" y="26" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#F8D458">4. RECONCILED MANIFEST</text>
+    <text x="800" y="50" font-family="Inter, sans-serif" font-size="13.5" font-weight="800" fill="#FFFFFF">Score CSV + SHA-256 Receipt</text>
+    <text x="800" y="72" font-family="ui-monospace, monospace" font-size="11" fill="#DBEAFE">result_contract 1.0.0</text>
+    <text x="800" y="92" font-family="Inter, sans-serif" font-size="11.5" fill="#DBEAFE">Exact row/byte counts &amp;</text>
+    <text x="800" y="108" font-family="Inter, sans-serif" font-size="11.5" fill="#DBEAFE">pledge + rubric hashes</text>
+  </g>
+
+  <rect x="32" y="232" width="1096" height="44" rx="8" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="580" y="259" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#1E42A8">Reconciliation Invariant: expected_records == scored + unsupported + not_evaluable + failed</text>
+</svg>

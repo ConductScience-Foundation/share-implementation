@@ -40,7 +40,7 @@ point is Agent 2's final compose step, which waits for the receipts.
 
 ## Shared drop layout (single-writer, no collisions)
 
-Root: `C:\Users\Shuha\projects\misc\share2-tier1\`  (git init; `.db` gitignored, JSON committed)
+Root: `$SHARE_TIER1_ROOT\`  (git init; `.db` gitignored, JSON committed)
 
 ```
 share2-tier1/
@@ -53,7 +53,7 @@ share2-tier1/
   audit/            <repo>.provenance.json (Agent 6)
 ```
 
-Existing full snapshots stay where they are (`C:\Users\Shuha\Downloads\openaire.db`,
+Existing full snapshots stay where they are (`$SHARE_SNAPSHOTS_DIR\openaire.db`,
 `zenodo_tiered_full (2).db`); their receipts point at those absolute paths. Do
 not move 13 GB of data.
 

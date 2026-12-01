@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="SHARE Implementation — Reference Scoring Pipeline and Validation Suite">
+  <defs>
+    <linearGradient id="si-bg-d" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B1220"/>
+      <stop offset="55%" stop-color="#111C33"/>
+      <stop offset="100%" stop-color="#1E2942"/>
+    </linearGradient>
+    <pattern id="si-grid-d" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#FFFFFF" stroke-opacity="0.04" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="320" rx="16" fill="url(#si-bg-d)"/>
+  <rect width="1200" height="320" rx="16" fill="url(#si-grid-d)"/>
+  <rect x="0" y="0" width="1200" height="5" rx="2" fill="#60A5FA"/>
+
+  <rect x="64" y="48" width="272" height="28" rx="14" fill="#1E42A8" fill-opacity="0.4" stroke="#60A5FA" stroke-opacity="0.6"/>
+  <text x="200" y="66" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" fill="#DBEAFE">SHARE IMPLEMENTATION v0.5.0</text>
+  <rect x="348" y="48" width="144" height="28" rx="14" fill="#1E293B" stroke="#475569"/>
+  <text x="420" y="66" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11.5" font-weight="600" fill="#93C5FD">APACHE-2.0</text>
+
+  <text x="64" y="136" font-family="Inter, -apple-system, sans-serif" font-size="42" font-weight="800" letter-spacing="-0.8" fill="#F8FAFC">SHARE Implementation</text>
+  <text x="64" y="176" font-family="Inter, -apple-system, sans-serif" font-size="18.5" fill="#CBD5E1">Streaming reference scoring pipeline, repository-native adapters,</text>
+  <text x="64" y="202" font-family="Inter, -apple-system, sans-serif" font-size="18.5" fill="#CBD5E1">resumable hash-sharded CSV runners, and SHA-256 contract verification.</text>
+
+  <g transform="translate(64, 236)">
+    <rect x="0" y="0" width="146" height="32" rx="8" fill="#1E293B" stroke="#334155"/>
+    <text x="73" y="21" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="600" fill="#34D399">229 tests pass</text>
+    <rect x="158" y="0" width="166" height="32" rx="8" fill="#1E293B" stroke="#334155"/>
+    <text x="241" y="21" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="600" fill="#93C5FD">4 isolated paths</text>
+    <rect x="336" y="0" width="184" height="32" rx="8" fill="#1E293B" stroke="#334155"/>
+    <text x="428" y="21" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="600" fill="#F8D458">exact coverage math</text>
+  </g>
+
+  <!-- Right 4-path card -->
+  <g transform="translate(792, 42)">
+    <rect x="0" y="0" width="348" height="236" rx="14" fill="#162032" stroke="#334155" stroke-width="1.4"/>
+    <text x="22" y="30" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#93C5FD">FOUR SEPARATED SCORING PATHS</text>
+    <g transform="translate(22, 48)">
+      <rect x="0" y="0" width="304" height="36" rx="7" fill="#1E293B" stroke="#3B82F6" stroke-opacity="0.6"/>
+      <text x="12" y="16" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#93C5FD">1. share2_candidate.py</text>
+      <text x="12" y="30" font-family="Inter, sans-serif" font-size="10.5" fill="#CBD5E1">Opt-in 2.0.0-beta.1 terminal aggregator</text>
+
+      <rect x="0" y="44" width="304" height="36" rx="7" fill="#1E293B" stroke="#10B981" stroke-opacity="0.6"/>
+      <text x="12" y="60" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#6EE7B7">2. normalized_production_snapshot.py</text>
+      <text x="12" y="74" font-family="Inter, sans-serif" font-size="10.5" fill="#CBD5E1">Conservative adapter + streaming shards</text>
+
+      <rect x="0" y="88" width="304" height="36" rx="7" fill="#1E293B" stroke="#F59E0B" stroke-opacity="0.6"/>
+      <text x="12" y="104" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#FCD34D">3. tier1_score.py</text>
+      <text x="12" y="118" font-family="Inter, sans-serif" font-size="10.5" fill="#CBD5E1">Repository-native rich re-harvest scorer</text>
+
+      <rect x="0" y="132" width="304" height="36" rx="7" fill="#1E293B" stroke="#64748B" stroke-opacity="0.6"/>
+      <text x="12" y="148" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#CBD5E1">4. rescore_unified.py</text>
+      <text x="12" y="162" font-family="Inter, sans-serif" font-size="10.5" fill="#94A3B8">Historical prototype (reproducibility)</text>
+    </g>
+  </g>
+</svg>

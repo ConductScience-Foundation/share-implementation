@@ -1,4 +1,56 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.svg">
+    <img alt="SHARE Implementation — Reference Scoring Pipeline and Validation Suite" src="assets/banner-light.svg" width="100%">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="https://github.com/ConductScience-Foundation/share-implementation/actions/workflows/ci.yml">
+    <img alt="CI Status" src="https://github.com/ConductScience-Foundation/share-implementation/actions/workflows/ci.yml/badge.svg">
+  </a>
+  <img alt="Version 0.5.0" src="https://img.shields.io/badge/version-0.5.0-1E42A8?labelColor=0F172A">
+  <img alt="Result Contract 1.0.0" src="https://img.shields.io/badge/result%20contract-1.0.0-059669?labelColor=0F172A">
+  <img alt="Tests 229 Passing" src="https://img.shields.io/badge/tests-229%20passing-15803D?labelColor=0F172A">
+  <img alt="License Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-0F172A?labelColor=0F172A">
+</p>
+
 # SHARE Implementation
+
+> **Reference scoring pipeline, repository-native adapters, resumable hash-sharded CSV runners, and reproducibility validation suite for the SHARE Framework.** `229` automated verification tests, SHA-256 contract pinning, and exact coverage reconciliation across `76.4M+` records.
+
+Built by **[Shuhan He](https://github.com/ShuhanCS)** (`https://github.com/ShuhanCS`), Yijian Henry He, and Louise Corscadden with **[ConductScience](https://conductscience.com)** (`https://conductscience.com`), published through **[ConductScience Foundation](https://github.com/ConductScience-Foundation)** (`https://conductsciencefoundation.org`). Live platform: **https://sharescore.org**.
+
+<p align="center">
+  <sub>ATTRIBUTED TO &amp; SUPPORTED BY</sub>
+  <br/><br/>
+  <a href="https://conductscience.com">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/cs-badge-dark.svg">
+      <img alt="ConductScience" src="assets/cs-badge-light.svg" height="38" align="middle">
+    </picture>
+  </a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="https://github.com/ShuhanCS">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/shuhancs-badge-dark.svg">
+      <img alt="Shuhan He (@ShuhanCS)" src="assets/shuhancs-badge-light.svg" height="38" align="middle">
+    </picture>
+  </a>
+</p>
+
+---
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/pipeline-architecture-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/pipeline-architecture-light.svg">
+    <img alt="SHARE Implementation Streaming Scoring and Reconciliation Pipeline" src="assets/pipeline-architecture-light.svg" width="100%">
+  </picture>
+</p>
+
+---
 
 Reference scoring code and reproducibility artifacts for the SHARE framework.
 
@@ -479,3 +531,19 @@ Apache 2.0.
 ## Citation
 
 He S, He YH, Corscadden L. SHARE Framework: A Universal Data Sharing Quality Score. ConductScience Foundation, 2026. https://sharescore.org/
+
+
+---
+
+## Attribution & Ecosystem Links
+
+- **Repository:** https://github.com/ConductScience-Foundation/share-implementation
+- **SHARE Framework (Python scorer):** https://github.com/ConductScience-Foundation/share-framework
+- **SHARE Pledge Registry (11 repositories):** https://github.com/ConductScience-Foundation/share-pledges
+- **ShareScore Live Platform:** https://sharescore.org
+- **ShareScore API Documentation:** https://api.sharescore.org/docs
+- **ConductScience:** https://conductscience.com
+- **ConductScience Open Research:** https://conductscience.org
+- **ConductScience Foundation:** https://conductsciencefoundation.org
+- **Principal Author (Shuhan He):** https://github.com/ShuhanCS (ORCID: https://orcid.org/0000-0002-9902-5077)
+- **Citation Metadata:** See [CITATION.cff](CITATION.cff)

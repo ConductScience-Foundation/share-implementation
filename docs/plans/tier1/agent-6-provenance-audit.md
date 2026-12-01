@@ -16,15 +16,15 @@ whether `true`/`false` reflects a real per-record depositor choice or an importe
 artifact, and write a verdict Agent 2 folds into each pledge's evidence policy.
 
 ## Inputs (read-only)
-- `C:\Users\Shuha\Downloads\openaire.db` — cols incl `has_descriptions`,
+- `$SHARE_SNAPSHOTS_DIR\openaire.db` — cols incl `has_descriptions`,
   `has_subjects`, `has_contributors`, `has_geoLocations`, `has_language`,
   `has_version`, `formats`, `best_access_right_label`, `license`.
-- `C:\Users\Shuha\Downloads\zenodo_tiered_full (2).db` — raw `keywords`,
+- `$SHARE_SNAPSHOTS_DIR\zenodo_tiered_full (2).db` — raw `keywords`,
   `description`, `license_id`, `access_right`, `version`, `language`, `method`,
   `authors`; booleans `subjects`, `dates`, `locations`, `grants`,
   `contributors`, `related_identifiers`, `reference`, `alternate_identifiers`.
 - Cross-check against the rich raw Zenodo sample with full metadata + files:
-  `C:\Users\Shuha\projects\sharescore\.data\corpus\zenodo_full.jsonl.gz` (~20K).
+  `$SHARESCORE_ROOT\.data\corpus\zenodo_full.jsonl.gz` (~20K).
 
 ## Method
 1. **Distribution sanity:** per boolean field, compute true/false/null rates.
@@ -40,7 +40,7 @@ artifact, and write a verdict Agent 2 folds into each pledge's evidence policy.
    (OpenAIRE) and `access_right`/`license_id` (Zenodo) carry real values, and
    that null means "not stated" (→ source_missing), not "closed".
 
-## Output → `C:\Users\Shuha\projects\misc\share2-tier1\audit\`
+## Output → `$SHARE_TIER1_ROOT\audit\`
 One JSON object per (repo, field) appended to `<repo>.provenance.json`
 (array), per the contract:
 ```json

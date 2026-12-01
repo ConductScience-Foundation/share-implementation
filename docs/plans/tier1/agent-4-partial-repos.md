@@ -7,7 +7,7 @@ presence-boolean schemas. Re-harvest each to the FULL production corpus in the
 canonical `share_evidence` schema (raw values, not booleans). Your outputs
 supersede the old partial files; leave the old ones in place as reference.
 
-## Targets → `C:\Users\Shuha\projects\misc\share2-tier1\snapshots\`
+## Targets → `$SHARE_TIER1_ROOT\snapshots\`
 
 | File | repo_label | Have now | Prod target | API |
 | --- | --- | ---: | ---: | --- |
@@ -15,7 +15,7 @@ supersede the old partial files; leave the old ones in place as reference.
 | `dryad.db` | `dryad` | 68,184 | 108,768 | `https://datadryad.org/api/v2/datasets` (paged) |
 | `openneuro.db` | `OpenNeuro` | 375 | 1,873 | OpenNeuro GraphQL `https://openneuro.org/crn/graphql` |
 
-Reference the existing partial files in `C:\Users\Shuha\Downloads\`
+Reference the existing partial files in `$SHARE_SNAPSHOTS_DIR\`
 (`sra.db`, `dryad.db`, `openneuro_full.db`) to see which fields each API exposes —
 but re-emit in canonical schema with RAW values so content rules can run.
 

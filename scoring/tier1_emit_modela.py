@@ -1,12 +1,13 @@
 """Model A full emission — re-key all repos to production records.id, emit
 conforming record-scores-csv-v1 sharded by sha256-record-id-mod-v1."""
 import sys, os, glob, csv, hashlib, re
-sys.path.insert(0, r"C:\Users\Shuha\shuputerdesktop\share-implementation\.worktrees\tier1-mapping")
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import duckdb
 from scoring.score_production_snapshot import build_score_digest, CSV_FIELDS
 from scoring.tier1_score import _STATUS_NAME, score_unsupported_record
 
-DROP=r"C:\Users\Shuha\projects\misc\share2-tier1"; XW=os.path.join(DROP,"xwalk.duckdb")
+DROP=os.environ.get("SHARE_TIER1_ROOT", "./share2-tier1"); XW=os.path.join(DROP,"xwalk.duckdb")
 csv.field_size_limit(1<<24)
 def shard_of(rid,n): return int.from_bytes(hashlib.sha256(rid.encode()).digest(),"big")%n
 def strip_doi(x): return re.sub(r'^doi:','',x.lower())

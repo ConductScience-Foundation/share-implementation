@@ -8,12 +8,12 @@ reconcile, report, and flag. You are the one place the whole fan-out is visible.
 
 **Workspace:** the compose engine is `scoring/tier1_compose.py` in the
 `share-implementation` worktree on branch `feat/share2-tier1-mapping`. Drop folder:
-`C:\Users\Shuha\projects\misc\share2-tier1\` (registry/, snapshots/, files/, audit/).
+`$SHARE_TIER1_ROOT\` (registry/, snapshots/, files/, audit/).
 
 ## Loop (every ~10 min, or when notified an agent returned)
 
 1. Run `python scoring/tier1_compose.py` → current per-repo coverage + reconcile.
-2. Write/refresh `C:\Users\Shuha\projects\misc\share2-tier1\STATUS.md` (you are its
+2. Write/refresh `$SHARE_TIER1_ROOT\STATUS.md` (you are its
    only writer): a table of all 11 repos — receipt present? snapshot present/locked?
    scored / not_evaluable / unsupported / coverage_pct — plus the running 0.2.0
    total and "N/11 ready".

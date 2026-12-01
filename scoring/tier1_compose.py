@@ -16,7 +16,7 @@ Read-only. Aggregates via DuckDB SQL; never materializes per-record rows here.
 """
 import duckdb, json, os, glob
 
-REG = r"C:\Users\Shuha\projects\misc\share2-tier1\registry"
+REG = os.environ.get("SHARE_TIER1_REGISTRY", os.path.join(os.environ.get("SHARE_TIER1_ROOT", "./share2-tier1"), "registry"))
 R_SIGNALS = {"R1", "R2", "R3", "R4", "R5"}
 
 # canonical share_evidence: signal -> column whose non-null presence = evaluable
